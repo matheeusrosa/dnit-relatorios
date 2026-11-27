@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elaborador de Relatórios RT</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+
+<!-- 1. Boot instantâneo do tema (evita qualquer flash antes do 1º frame) -->
+<script src="js/theme-boot.js"></script>
+
+<!-- 2. Modo de Nuvem (null = Disco Local + OneDrive quando local, ou IndexedDB quando estático) -->
+<script>
+// Para reconectar ao Supabase da equipe no futuro, descomente a linha abaixo:
+// window.RT_NUVEM={"url":"https://eyhktoajawlxxlgeutme.supabase.co","key":"sb_publishable_hqgAtohqBDwWe1szdEc8fQ_jic9099n"};
+window.RT_NUVEM=null;
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+
+<!-- 3. Armazenamento Híbrido (Disco Local -> IndexedDB -> Supabase) -->
+<script src="js/storage.js"></script>
+
+<!-- 4. Fontes e Estilos Modulares -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/shell.css">
+<link rel="stylesheet" href="css/views.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/></svg></span><span>Elaborador RT<small>DNIT/PA · U.L. Altamira · Lote Único</small></span></div>
+    <div class="month">
+      <label class="lbl" for="mesBtn">Mês de referência</label>
+      <input type="hidden" id="mes">
+      <div class="mp-bar">
+        <button type="button" class="mp-step" id="mesPrev" title="Mês anterior" aria-label="Mês anterior">‹</button>
+        <button type="button" class="mp-trigger" id="mesBtn" aria-haspopup="dialog" aria-expanded="false">
+          <span class="mp-trig-txt">
+            <span class="mp-trig-main" id="mesLabel">Carregando…</span>
+            <span class="mp-trig-sub" id="mesMedPill">—</span>
+          </span>
+          <svg class="mp-cal-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </button>
+        <button type="button" class="mp-step" id="mesNext" title="Próximo mês" aria-label="Próximo mês">›</button>
+      </div>
+      <div class="status" id="numInfo" hidden></div>
+    </div>
+    <nav class="nav" id="nav" aria-label="Produtos"></nav>
+    <div class="status" id="saveStatus"></div>
+  </aside>
+  <div class="side-resizer" id="sideResizer" title="Arraste para ajustar a largura · Duplo clique para restaurar" aria-label="Redimensionar menu lateral"></div>
+  <div class="content-col">
+    <header class="rt-topbar" id="rtTopbar" aria-label="Barra superior de personalização e perfil">
+      <div class="tb-left">
+        <button type="button" class="side-toggle-btn" id="btnToggleSide" title="Recolher ou expandir menu lateral (Ctrl+B)" aria-label="Alternar menu lateral" aria-expanded="true">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/><polyline class="st-arrow" points="16 9 13 12 16 15"/></svg>
+        </button>
+        <div class="tb-crumb">
+          <span class="tb-dot" aria-hidden="true"></span>
+          <span>Contrato 02 00393/2022 · UL Altamira</span>
+        </div>
+        <span class="tb-badge" id="tbModeBadge">Disco Local + OneDrive</span>
+      </div>
+      <div class="tb-right">
+        <!-- Modo Claro / Escuro / Sistema -->
+        <div class="mode-seg" role="group" aria-label="Aparência do sistema" id="themeModeGroup">
+          <button type="button" data-mode="light" aria-pressed="false" title="Tema claro">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            <span>Claro</span>
+          </button>
+          <button type="button" data-mode="dark" aria-pressed="false" title="Tema escuro">
+            <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <span>Escuro</span>
+          </button>
+          <button type="button" data-mode="system" aria-pressed="true" title="Seguir a cor do sistema operacional">
+            <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            <span>Sistema</span>
+          </button>
+        </div>
+
+        <!-- Personalizar Paleta de Cores -->
+        <div class="pop-anchor">
+          <button type="button" class="tb-btn" id="btnPalette" aria-expanded="false" aria-controls="themePopover" title="Personalizar paleta de cores">
+            <span class="tb-swatch" id="tbSwatch"></span>
+            <span>Tema</span>
+          </button>
+          <div class="theme-pop" id="themePopover" hidden>
+            <div class="pop-title">
+              <span>Paletas de Cores</span>
+              <button type="button" class="btn link small" id="btnResetTheme" style="font-size:11.5px">Restaurar</button>
+            </div>
+            <div class="pal-grid" id="paletteGrid"></div>
+            <div class="custom-color-row">
+              <span>Cor personalizada</span>
+              <label class="custom-color-pick">
+                <span class="mono" id="customHexLbl" style="font-size:11.5px">#2d8a2e</span>
+                <input type="color" id="customColorInput" value="#2d8a2e" aria-label="Escolher cor personalizada do tema" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Assistente IA (Gemini + Robô SEI + OneDrive + SGM-DNIT) -->
+        <button type="button" class="tb-btn ai-trigger-btn" id="btnAiChat" title="Abrir Assistente IA conectado ao SEI, OneDrive e Medições">
+          <span class="ai-spark-sm" aria-hidden="true">✦</span>
+          <span>Assistente IA</span>
+        </button>
+
+        <!-- Perfil do Usuário -->
+        <button type="button" class="profile-btn" id="btnProfile" title="Abrir perfil do usuário e alterar foto">
+          <span class="avatar" id="headerAvatar">MR</span>
+          <span class="profile-meta">
+            <span class="profile-name" id="headerProfileName">Matheus Nascimento Rosa</span>
+            <span class="profile-role" id="headerProfileRole">Gestão de Relatórios</span>
+          </span>
+        </button>
+      </div>
+    </header>
+    <main class="main"><div class="wrap" id="view"><p class="empty">Carregando…</p></div></main>
+  </div>
+</div>
+
+<!-- Tooltip flutuante do menu minimizado -->
+<div class="side-tip" id="sideTip" aria-hidden="true"></div>
+
+<!-- Popover Seletor de Mês & Medição -->
+<div class="mp-pop" id="monthPickerPop" role="dialog" aria-label="Selecionar mês de referência" hidden>
+  <div class="mp-pop-hd">
+    <button type="button" class="mp-yr-nav" id="mpYearPrev" aria-label="Ano anterior">‹</button>
+    <span class="mp-yr-title" id="mpYearTitle">2026</span>
+    <button type="button" class="mp-yr-nav" id="mpYearNext" aria-label="Próximo ano">›</button>
+  </div>
+  <div class="mp-yr-pills" id="mpYearPills"></div>
+  <div class="mp-grid" id="mpMonthGrid"></div>
+  <div class="mp-pop-ft">
+    <span class="mp-legend"><i></i> salvo</span>
+    <div class="mp-ft-btns">
+      <button type="button" class="mp-ft-btn" id="mpBtnPrevMonth">Mês ant.</button>
+      <button type="button" class="mp-ft-btn" id="mpBtnToday">Hoje</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Perfil do Usuário -->
+<div class="rt-modal-bg" id="profileModalBg" hidden>
+  <div class="rt-modal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="rt-modal-hd">
+      <h3 id="profileModalTitle">Perfil do Usuário</h3>
+      <button type="button" class="rt-modal-close" id="btnCloseProfile" aria-label="Fechar">&times;</button>
+    </div>
+    <form id="profileForm">
+      <div class="rt-modal-bd">
+        <div class="avatar-edit-row">
+          <div class="avatar-lg" id="modalAvatarPreview" title="Clique para enviar uma foto">MR</div>
+          <div class="avatar-actions">
+            <div style="font-size:13px;font-weight:700;color:var(--ink)">Foto de perfil</div>
+            <div class="hint">Envie JPG, PNG ou WebP. A foto é otimizada e salva localmente.</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:2px">
+              <button type="button" class="btn small primary" id="btnUploadPhoto">Enviar foto</button>
+              <button type="button" class="btn small danger" id="btnRemovePhoto" hidden>Remover foto</button>
+            </div>
+            <input type="file" id="profilePhotoInput" accept="image/*" hidden />
+          </div>
+        </div>
+        <div class="field">
+          <label class="lbl" for="profNome">Nome completo</label>
+          <input type="text" id="profNome" placeholder="Seu nome" required />
+        </div>
+        <div class="field">
+          <label class="lbl" for="profCargo">Cargo / Função</label>
+          <input type="text" id="profCargo" placeholder="Ex: Gestão de Relatórios" />
+        </div>
+        <div class="field">
+          <label class="lbl" for="profUnidade">Unidade / Equipe</label>
+          <input type="text" id="profUnidade" placeholder="Ex: UL Altamira · Consórcio Magna-Enecon" />
+        </div>
+      </div>
+      <div class="rt-modal-ft">
+        <button type="button" class="btn small" id="btnCancelProfile">Cancelar</button>
+        <button type="submit" class="btn small primary">Salvar perfil</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 5. Bibliotecas de Geração Word/PDF e Scroll Suave -->
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfmake@0.2.10/build/pdfmake.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfmake@0.2.10/build/vfs_fonts.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+
+<!-- 6. Módulos da Aplicação -->
+<script src="js/onedrive-sync.js"></script>
+<script src="js/sei-ui.js"></script>
+<script src="js/view-home.js"></script>
+<script src="js/view-gerenciador.js"></script>
+<script src="js/view-historico.js"></script>
+<script src="js/view-prateleira.js"></script>
+<script src="js/core-rt.js"></script>
+<script src="js/ui-shell.js"></script>
+<script src="js/ai-chat.js"></script>
+</body>
+</html>

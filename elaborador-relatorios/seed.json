@@ -1,0 +1,376 @@
+{
+ "config/supervisao": {
+  "orgao": "REPÚBLICA FEDERATIVA DO BRASIL\nMINISTÉRIO DOS TRANSPORTES\nDEPARTAMENTO NACIONAL DE INFRAESTRUTURA DE TRANSPORTES – DNIT\nUNIDADE LOCAL ALTAMIRA – DNIT/PA – LOTE ÚNICO",
+  "supTitulo": "RELATÓRIO DE SUPERVISÃO DAS AÇÕES DE MANUTENÇÃO E RESTAURAÇÃO RODOVIÁRIA DO DNIT/PA – LOTE ÚNICO",
+  "contratoSup": "02 00393/2022",
+  "consorcio": "CONSÓRCIO MAGNA – ENECON (MAGNA ENGENHARIA LTDA – ENECON ENGENHARIA LTDA)",
+  "sigla": "CONSÓRCIO MAGNA-ENECON",
+  "responsavel": "BRUNO CAVALCANTE MARQUES",
+  "cargo": "ENGENHEIRO CIVIL",
+  "edital": "Pregão Eletrônico nº 051/2022 – DNIT",
+  "objeto": "Prestação de serviços técnicos especializados de supervisão e apoio à fiscalização na execução das ações de manutenção e restauração rodoviária, sob jurisdição da Superintendência Regional do DNIT no Estado do Pará, Lote Único",
+  "mesBase": "2022-08",
+  "logoId": null,
+  "segmentos": [
+   {
+    "rodovia": "BR-230/PA",
+    "trecho": "ENTR. BR-422 (NOVO REPARTIMENTO) – INÍCIO TRAVESSIA RIO XINGU (BELO MONTE)",
+    "ext": 262.4
+   },
+   {
+    "rodovia": "BR-230/PA",
+    "trecho": "FIM TRAVESSIA RIO XINGU – ENTR. BR-158/PA-415",
+    "ext": 60.6
+   },
+   {
+    "rodovia": "BR-230/PA",
+    "trecho": "ENTR. BR-158/230/PA-415 (P/ VITÓRIA DO XINGU) – ENTR. BR-230 – FIM TRAVESSIA",
+    "ext": 17.7
+   },
+   {
+    "rodovia": "BR-230/PA",
+    "trecho": "FIM TRAVESSIA URBANA DE ALTAMIRA – ENTR. BR-163(A) (RURÓPOLIS)",
+    "ext": 357.4
+   }
+  ],
+  "dadosSup": [
+   {
+    "k": "Edital nº",
+    "v": "000051/2022-02"
+   },
+   {
+    "k": "Data Base",
+    "v": "07/2021"
+   },
+   {
+    "k": "Nº do Processo Administrativo",
+    "v": "50602.003972/2021-88"
+   },
+   {
+    "k": "Data de Assinatura do Contrato",
+    "v": "10/08/2022"
+   },
+   {
+    "k": "Data da Ordem de Início",
+    "v": "10/08/2022"
+   },
+   {
+    "k": "CNPJ",
+    "v": "33.980.905/0001-24"
+   },
+   {
+    "k": "Fiscal do Contrato",
+    "v": "PAULO ROBERTO FONTES DA SILVA"
+   }
+  ]
+ },
+ "contratos/02-00558-2025": {
+  "numero": "02 00558/2025",
+  "empresa": "ETHOS ENGENHARIA DE INFRAESTRUTURA S/A",
+  "rodovia": "BR-230/PA",
+  "kmIni": 301.1,
+  "kmFim": 383.4,
+  "snvIni": "230BPA1400",
+  "snvFim": "230BPA1400",
+  "inicio": "2025-10-03",
+  "termino": "2028-10-01",
+  "produtos": [
+   "01",
+   "02",
+   "05A",
+   "08A"
+  ]
+ },
+ "contratos/02-00310-2023": {
+  "numero": "02 00310/2023",
+  "empresa": "LCM CONSTRUÇÃO E COMÉRCIO S/A",
+  "rodovia": "BR-230/PA",
+  "kmIni": 383.4,
+  "kmFim": 488.3,
+  "snvIni": "230BPA1410",
+  "snvFim": "230BPA1440",
+  "inicio": "2023-06-06",
+  "termino": "2026-11-01",
+  "produtos": [
+   "01",
+   "02",
+   "05A",
+   "08A"
+  ]
+ },
+ "contratos/02-00419-2023": {
+  "numero": "02 00419/2023",
+  "empresa": "VIA OESTE CONSTRUÇÕES LTDA",
+  "rodovia": "BR-230/PA",
+  "kmIni": 488.3,
+  "kmFim": 563.5,
+  "snvIni": "230BPA1440",
+  "snvFim": "230BPA1460",
+  "inicio": "",
+  "termino": "",
+  "produtos": [
+   "01",
+   "02",
+   "05A",
+   "08A"
+  ]
+ },
+ "contratos/02-00264-2023": {
+  "numero": "02 00264/2023",
+  "empresa": "LCM CONSTRUÇÃO E COMÉRCIO S/A",
+  "rodovia": "BR-230/PA",
+  "kmIni": 563.5,
+  "kmFim": 642.2,
+  "snvIni": "230BPA1480",
+  "snvFim": "230BPA1500",
+  "inicio": "2023-05-10",
+  "termino": "2026-10-05",
+  "produtos": [
+   "01",
+   "02",
+   "05A",
+   "08A"
+  ]
+ },
+ "contratos/02-00665-2024": {
+  "numero": "02 00665/2024",
+  "empresa": "LCM CONSTRUÇÃO E COMÉRCIO S/A",
+  "rodovia": "BR-230/PA",
+  "kmIni": 642.2,
+  "kmFim": 743.6,
+  "snvIni": "230BPA1500",
+  "snvFim": "230BPA1525",
+  "inicio": "2024-10-09",
+  "termino": "2028-03-06",
+  "produtos": [
+   "01",
+   "02",
+   "05A",
+   "08A"
+  ]
+ },
+ "contratos/02-00731-2022": {
+  "numero": "02 00731/2022",
+  "empresa": "LCM CONSTRUÇÃO E COMÉRCIO S/A",
+  "rodovia": "BR-230/PA",
+  "kmIni": 0.0,
+  "kmFim": 15.22,
+  "snvIni": "230UPA1005",
+  "snvFim": "230BPA1220",
+  "inicio": "2022-12-30",
+  "termino": "2027-05-27",
+  "produtos": [
+   "01",
+   "02",
+   "05A"
+  ]
+ },
+ "contratos/02-00437-2021": {
+  "numero": "02 00437/2021",
+  "empresa": "LCM CONSTRUÇÃO E COMÉRCIO S/A",
+  "rodovia": "BR-230/PA",
+  "kmIni": 743.6,
+  "kmFim": 865.6,
+  "snvIni": "230BPA1530",
+  "snvFim": "230BPA1550",
+  "inicio": "2021-09-01",
+  "termino": "2026-08-30",
+  "produtos": [
+   "01",
+   "02",
+   "05B",
+   "07",
+   "08B"
+  ]
+ },
+ "contratos/02-00438-2021": {
+  "numero": "02 00438/2021",
+  "empresa": "LCM CONSTRUÇÃO E COMÉRCIO S/A",
+  "rodovia": "BR-230/PA",
+  "kmIni": 865.6,
+  "kmFim": 999.6,
+  "snvIni": "230BPA1550",
+  "snvFim": "230BPA1580",
+  "inicio": "2021-09-01",
+  "termino": "2026-11-28",
+  "produtos": [
+   "01",
+   "02",
+   "05B",
+   "07",
+   "08B"
+  ]
+ },
+ "contratos/02-00709-2021": {
+  "numero": "02 00709/2021",
+  "empresa": "SINALISA SEGURANÇA VIÁRIA LTDA",
+  "rodovia": "BR-230/PA",
+  "kmIni": 301.1,
+  "kmFim": 999.6,
+  "snvIni": "",
+  "snvFim": "",
+  "inicio": "2021-12-10",
+  "termino": "2025-03-08",
+  "produtos": [
+   "01",
+   "06"
+  ],
+  "valorPI": 33691056.85,
+  "valorR": 5178006.43,
+  "extras": [
+   {
+    "k": "CNPJ",
+    "v": "42.147.421/0001-90"
+   },
+   {
+    "k": "Edital nº",
+    "v": "000433/2021-02"
+   },
+   {
+    "k": "Nº do Processo Administrativo",
+    "v": "50602.001834/2021-64"
+   },
+   {
+    "k": "Data Base",
+    "v": "01/2021"
+   },
+   {
+    "k": "Responsável Técnico",
+    "v": "MARCELO LORENZETTI"
+   },
+   {
+    "k": "Fiscal do Contrato",
+    "v": "PAULO ROBERTO FONTES DA SILVA"
+   }
+  ]
+ },
+ "contratos/02-00424-2024": {
+  "numero": "02 00424/2024",
+  "empresa": "PLENNUS ENGENHARIA LTDA",
+  "rodovia": "BR-230/PA",
+  "kmIni": 301.1,
+  "kmFim": 999.6,
+  "snvIni": "",
+  "snvFim": "",
+  "inicio": "",
+  "termino": "",
+  "produtos": [
+   "07"
+  ]
+ },
+ "relatorios/05A_2026-05": {
+  "prod": "05A",
+  "ym": "2026-05",
+  "inc": null,
+  "paginas": "",
+  "sec": {
+   "02-00558-2025": {
+    "servicos": {
+     "lista": "Caiação\nRoçada\nEnrocamento de pedras\nReestabilização de base\nRemendo profundo\nTapa-buraco com pintura de ligação\nSinalização de obras\nFresagem descontínua\nRecomposição mecanizada de aterro com material de jazida"
+    }
+   },
+   "02-00310-2023": {
+    "servicos": {
+     "lista": "Roçada manual\nRoçada mecanizada\nCaiação\nRecomposição do revestimento primário\nReconformação da plataforma\nFresagem descontínua"
+    }
+   },
+   "02-00419-2023": {
+    "servicos": {
+     "lista": "Roçada costal\nRoçada mecanizada\nReciclagem"
+    }
+   },
+   "02-00264-2023": {
+    "servicos": {
+     "lista": "Limpeza de dispositivos de drenagem\nCapina\nCaiação\nRoçada manual\nRoçada mecanizada\nSinalização de obras\nTapa-buraco com serra corta-piso"
+    }
+   },
+   "02-00665-2024": {
+    "servicos": {
+     "lista": "Limpeza de dispositivos de drenagem\nTapa-buraco\nRemendo profundo\nSinalização de obras\nRoçada mecanizada\nRoçada manual\nCaiação\nCapina"
+    }
+   },
+   "02-00731-2022": {
+    "servicos": {
+     "lista": "Fresagem descontínua\nSinalização de obras\nCaiação\nRoçada mecanizada\nRoçada manual\nSolo-cimento\nLimpeza de dispositivos de drenagem"
+    }
+   }
+  }
+ },
+ "relatorios/05B_2026-05": {
+  "prod": "05B",
+  "ym": "2026-05",
+  "inc": null,
+  "paginas": "",
+  "sec": {
+   "02-00437-2021": {
+    "servicos": {
+     "lista": "Recomposição do revestimento primário\nSolo-brita"
+    }
+   },
+   "02-00438-2021": {
+    "servicos": {
+     "lista": "Recomposição do revestimento primário\nSolo-brita"
+    }
+   }
+  }
+ },
+ "relatorios/07_2026-05": {
+  "prod": "07",
+  "ym": "2026-05",
+  "inc": null,
+  "paginas": "",
+  "sec": {
+   "02-00424-2024": {
+    "servicos": {
+     "texto": "Durante o mês de {mes}, o {sigla} procedeu a visitas no trecho pertencente ao contrato Nº {contrato}, com início no km {kmIni} e término no km {kmFim}, com extensão de {ext} km na {rodovia}, da empresa {empresa}.\n\nNo mês de {mes}, foi executado o serviço de reforma nas pontes Jacuru, Panelas, Penetecal I e Penetecal II, conforme detalhado nas tabelas a seguir.",
+     "tabelas": [
+      {
+       "titulo": "SERVIÇOS EXECUTADOS – PONTE JACURU",
+       "tsv": "Código\tServiço\tUnidade\tQuantidade\n395000\tLimpeza de ponte\tm\t65,000\n49686\tPoda de árvores com até 5 m de altura\tm³\t5,000\n49687\tPoda de árvores com 5,0 m a 7,5 m de altura\tm³\t3,000\n51114\tPintura manual com nata de cimento - 3 demãos\tm²\t2.340,000\n7200835\tPingadeira de elastômero perfil 40 x 40 mm com aba inclinada e fixada com adesivo estrutural e pinos - fornecimento e instalação - exclusa a plataforma\tm\t130,000\n83154\tCaiação manual com fixador de cal\tm²\t234,000\n86440\tRemoção manual de revestimento asfáltico\tm³\t0,504\n890000\tRoçada manual\tha\t0,020\n93450\tRecomposição de dreno em tubo de aço galvanizado D = 100 mm em OAE - fornecimento e instalação\tUnd\t30,000\n93451\tLimpeza e remoção manual de material retido em terra firme em OAE\tm³\t3,510\n97474\tConcreto projetado via seca FCK = 30 MPA aplicado em teto\tm³\t0,624\n97482\tLimpeza em superfície de concreto com jateamento d'água sob pressão\tm²\t2.574,000\n97486\tRestauração de berços de apoio para junta de dilatação - fornecimento e instalação\tm\t24,000\n97895\tLimpeza de aparelhos de apoio em obras de arte especiais - exclusa a plataforma\tUnd\t30,000\n99280\tPlataforma de trabalho suspensa sob tabuleiro de pontes com treliças metálicas e tábuas - utilização de 100 vezes - confecção, instalação e retirada\tm²\t780,000"
+      },
+      {
+       "titulo": "SERVIÇOS EXECUTADOS – PONTE PANELAS",
+       "tsv": "Código\tServiço\tUnidade\tQuantidade\n395000\tLimpeza de ponte\tm\t26,000\n49686\tPoda de árvores com até 5 m de altura\tm³\t5,000\n49687\tPoda de árvores com 5,0 m a 7,5 m de altura\tm³\t3,000\n51114\tPintura manual com nata de cimento - 3 demãos\tm²\t933,660\n7200835\tPingadeira de elastômero perfil 40 x 40 mm com aba inclinada e fixada com adesivo estrutural e pinos - fornecimento e instalação - exclusa a plataforma\tm\t53,600\n83154\tCaiação manual com fixador de cal\tm²\t93,600\n890000\tRoçada manual\tha\t0,020\n93450\tRecomposição de dreno em tubo de aço galvanizado D = 100 mm em OAE - fornecimento e instalação\tUnd\t12,000\n97474\tConcreto projetado via seca FCK = 30 MPA aplicado em teto\tm³\t0,624\n97482\tLimpeza em superfície de concreto com jateamento d'água sob pressão\tm²\t1.021,405\n97895\tLimpeza de aparelhos de apoio em obras de arte especiais - exclusa a plataforma\tUnd\t2,000\n99280\tPlataforma de trabalho suspensa sob tabuleiro de pontes com treliças metálicas e tábuas - utilização de 100 vezes - confecção, instalação e retirada\tm²\t311,220"
+      },
+      {
+       "titulo": "SERVIÇOS EXECUTADOS – PONTE PENETECAL I",
+       "tsv": "Código\tServiço\tUnidade\tQuantidade\n395000\tLimpeza de ponte\tm\t80,800\n49686\tPoda de árvores com até 5 m de altura\tm³\t5,000\n49687\tPoda de árvores com 5,0 m a 7,5 m de altura\tm³\t3,000\n51114\tPintura manual com nata de cimento - 3 demãos\tm²\t3.151,200\n7200835\tPingadeira de elastômero perfil 40 x 40 mm com aba inclinada e fixada com adesivo estrutural e pinos - fornecimento e instalação - exclusa a plataforma\tm\t161,600\n83154\tCaiação manual com fixador de cal\tm²\t290,880\n86440\tRemoção manual de revestimento asfáltico\tm³\t0,819\n890000\tRoçada manual\tha\t0,020\n93450\tRecomposição de dreno em tubo de aço galvanizado D = 100 mm em OAE - fornecimento e instalação\tUnd\t38,000\n93451\tLimpeza e remoção manual de material retido em terra firme em OAE\tm³\t3,515\n97474\tConcreto projetado via seca FCK = 30 MPA aplicado em teto\tm³\t0,624\n97482\tLimpeza em superfície de concreto com jateamento d'água sob pressão\tm²\t3.442,080\n97486\tRestauração de berços de apoio para junta de dilatação - fornecimento e instalação\tm\t39,000\n97895\tLimpeza de aparelhos de apoio em obras de arte especiais - exclusa a plataforma\tUnd\t40,000\n99280\tPlataforma de trabalho suspensa sob tabuleiro de pontes com treliças metálicas e tábuas - utilização de 100 vezes - confecção, instalação e retirada\tm²\t1.050,400"
+      },
+      {
+       "titulo": "SERVIÇOS EXECUTADOS – PONTE PENETECAL II",
+       "tsv": "Código\tServiço\tUnidade\tQuantidade\n395000\tLimpeza de ponte\tm\t73,500\n49686\tPoda de árvores com até 5 m de altura\tm³\t5,000\n49687\tPoda de árvores com 5,0 m a 7,5 m de altura\tm³\t3,000\n51114\tPintura manual com nata de cimento - 3 demãos\tm²\t2.822,402\n7200835\tPingadeira de elastômero perfil 40 x 40 mm com aba inclinada e fixada com adesivo estrutural e pinos - fornecimento e instalação - exclusa a plataforma\tm\t147,000\n83154\tCaiação manual com fixador de cal\tm²\t264,600\n86440\tRemoção manual de revestimento asfáltico\tm³\t0,806\n890000\tRoçada manual\tha\t0,020\n93450\tRecomposição de dreno em tubo de aço galvanizado D = 100 mm em OAE - fornecimento e instalação\tUnd\t34,000\n93451\tLimpeza e remoção manual de material retido em terra firme em OAE\tm³\t3,528\n97474\tConcreto projetado via seca FCK = 30 MPA aplicado em teto\tm³\t0,624\n97482\tLimpeza em superfície de concreto com jateamento d'água sob pressão\tm²\t3.087,000\n97486\tRestauração de berços de apoio para junta de dilatação - fornecimento e instalação\tm\t38,400\n97895\tLimpeza de aparelhos de apoio em obras de arte especiais - exclusa a plataforma\tUnd\t40,000\n99280\tPlataforma de trabalho suspensa sob tabuleiro de pontes com treliças metálicas e tábuas - utilização de 100 vezes - confecção, instalação e retirada\tm²\t940,800"
+      }
+     ]
+    }
+   }
+  }
+ },
+ "relatorios/08B_2026-05": {
+  "prod": "08B",
+  "ym": "2026-05",
+  "inc": null,
+  "paginas": "",
+  "sec": {
+   "02-00437-2021": {
+    "consideracoes": {
+     "pct": {
+      "bom": "3.36",
+      "regular": "0",
+      "ruim": "66.72",
+      "pessimo": "29.92"
+     }
+    }
+   },
+   "02-00438-2021": {
+    "consideracoes": {
+     "pct": {
+      "bom": "38.98",
+      "regular": "59.52",
+      "ruim": "1.5",
+      "pessimo": "0"
+     }
+    }
+   }
+  }
+ }
+}

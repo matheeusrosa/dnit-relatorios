@@ -1,0 +1,19 @@
+# Dependencias e caches (sao recriados em cada computador)
+node_modules/
+__pycache__/
+*.pyc
+
+# Arquivos temporarios dos bancos e do Excel
+*.db-wal
+*.db-shm
+*.db-journal
+~$*
+
+# Segredos: NUNCA enviar
+ai_config.json
+.env
+.env.*
+.claude/
+
+Thumbs.db
+.DS_Store
