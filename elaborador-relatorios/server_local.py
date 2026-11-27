@@ -61,11 +61,6 @@ except Exception:
     _CONTRATOS_SEI_MAP = {}
 
 try:
-    import ai_agent as _AI
-except Exception:
-    _AI = None
-
-try:
     import gerenciador_relatorios as _GER
 except Exception:
     _GER = None
@@ -886,21 +881,6 @@ class ElaboradorHandler(http.server.SimpleHTTPRequestHandler):
                 self._send_json({"ok": False, "error": str(e)}, 500)
             return
 
-        if parsed.path == "/api/sei/ai_progress":
-            if not _SEI:
-                self._send_json({"ok": False, "running": False, "logs": []})
-                return
-            self._send_json({"ok": True, **_SEI.ai_live_status})
-            return
-
-        # ---- Assistente IA Gemini ----
-        if parsed.path == "/api/ai/config":
-            if not _AI:
-                self._send_json({"ok": False, "error": "Módulo ai_agent indisponível."}, 500)
-                return
-            self._send_json(_AI.get_public_config())
-            return
-
         # ---- Gerenciador de Relatórios (Estilo GitHub Activity & Matriz Completa) ----
         if parsed.path == "/api/gerenciador/overview":
             if not _GER:
@@ -1092,40 +1072,6 @@ class ElaboradorHandler(http.server.SimpleHTTPRequestHandler):
                 self._send_json({"ok": False, "error": str(e)}, 500)
             return
 
-        if parsed.path == "/api/sei/auto_produto":
-            if not _SEI or not _AI:
-                self._send_json({"ok": False, "error": "Módulos SEI/IA indisponíveis."}, 500)
-                return
-            body = json.loads(self._read_body().decode("utf-8") or "{}")
-            prod = str(body.get("prod") or "05A")
-            ym = str(body.get("ym") or "2026-06")
-            ct_num = str(body.get("contrato_num") or "")
-            proc = str(body.get("processo") or "")
-            try:
-                st = _SEI.call(_SEI._op_status, False, timeout=20)
-                if not st.get("open") or not st.get("logged_in"):
-                    self._send_json({
-                        "ok": False,
-                        "needs_login": True,
-                        "error": "Você precisa estar logado no SEI primeiro. Clique em 'Abrir SEI (Interno/Externo)' e faça seu login no Chrome.",
-                    })
-                    return
-                ct_info = _CONTRATOS_SEI_MAP.get(ct_num) or {}
-                res = _AI.investigar_e_baixar_sei_com_ia(
-                    prod=prod,
-                    ym=ym,
-                    contrato_num=ct_num,
-                    processo_inicial=proc,
-                    contrato_info=ct_info,
-                    sei_worker=_SEI,
-                    register_file_fn=register_file,
-                )
-                self._send_json(res)
-            except Exception as e:
-                _SEI.ai_live_status["running"] = False
-                self._send_json({"ok": False, "error": str(e)}, 500)
-            return
-
         # ---- Automação ICM Web (RT-08B) ----
         if parsed.path == "/api/icm8b/auto":
             try:
@@ -1149,36 +1095,6 @@ class ElaboradorHandler(http.server.SimpleHTTPRequestHandler):
                 self._send_json(res)
             except Exception as e:
                 self._send_json({"ok": False, "error": str(e)}, 500)
-            return
-
-        # ---- Assistente IA Gemini (Config + Chat com Ferramentas) ----
-        if parsed.path == "/api/ai/config":
-            if not _AI:
-                self._send_json({"ok": False, "error": "Módulo ai_agent indisponível."}, 500)
-                return
-            body = json.loads(self._read_body().decode("utf-8") or "{}")
-            self._send_json(_AI.save_ai_config(body.get("api_key"), body.get("model")))
-            return
-
-        if parsed.path == "/api/ai/chat":
-            if not _AI:
-                self._send_json({"ok": False, "error": "Módulo ai_agent indisponível."}, 500)
-                return
-            body = json.loads(self._read_body().decode("utf-8") or "{}")
-            handlers = {
-                "sei_status": lambda: _SEI.call(_SEI._op_status, False, timeout=20) if _SEI else {"open": False, "logged_in": False},
-                "sei_investigar": lambda prod, ym, ct: _AI.investigar_e_baixar_sei_com_ia(
-                    prod=prod,
-                    ym=ym,
-                    contrato_num=str(ct or ""),
-                    processo_inicial="",
-                    contrato_info=_CONTRATOS_SEI_MAP.get(str(ct or "")) or {},
-                    sei_worker=_SEI,
-                    register_file_fn=register_file,
-                ),
-            }
-            res = _AI.run_agent_chat(body.get("messages") or [], body.get("context") or {}, handlers)
-            self._send_json(res)
             return
 
         if parsed.path.startswith("/api/storage/blob/"):

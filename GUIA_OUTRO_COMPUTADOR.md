@@ -70,7 +70,6 @@ git push
 - Se o Git avisar de **conflito** ou recusar o envio, não force: peça ajuda ao Claude.
 - **Não execute `seed_data.py` diretamente**: ele apaga e recria o banco do sistema.
 - Sem a pasta do OneDrive `COORDENAÇÃO ALTAMIRA`, **não use os botões de sincronizar** e não espere que o dossiê e a busca de arquivos funcionem.
-- A chave do Gemini não vai para o GitHub. Cadastre de novo no chat do Elaborador, se usar.
 - A conversa com o Claude não passa de um computador para outro; os arquivos passam.
 - O repositório contém dados do contrato. Mantenha-o **privado**.
 

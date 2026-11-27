@@ -1,16 +1,12 @@
 #!/usr/bin/env python3
 """
-Conector Profundo SEI-DNIT (Mãos e Olhos no Navegador para o Agente IA Gemini).
+Conector SEI-DNIT (leitura da árvore do processo e download de documentos pelo navegador).
 
 Capacidades reais dentro da sessão autenticada do SEI (sei.dnit.gov.br):
   - Abrir todas as pastas do processo ("Abrir todas as Pastas") para nunca perder documentos ocultos;
   - Detectar documentos cancelados/anulados na árvore (ícone/classe de cancelado);
   - Detectar e navegar para Processos Relacionados (processos filhos de medições mensais);
-  - Pesquisar processos/documentos na barra geral do SEI;
-  - Clicar e LER o conteúdo real de qualquer documento no `ifrVisualizacao`:
-      * Textos HTML completos de Ofícios, Despachos, Notas Técnicas e Pareceres (onde constam retificações e devoluções);
-      * Extração de texto das primeiras páginas de PDFs anexados (via PyMuPDF) + captura visual (screenshot) para o Gemini Vision ler cabeçalhos, períodos, carimbos e revisões;
-  - Baixar os documentos validados pela IA para o OneDrive e disponibilizá-los ao Elaborador RT.
+  - Baixar os documentos marcados para o OneDrive e disponibilizá-los ao Elaborador RT.
 """
 
 import base64
@@ -159,24 +155,6 @@ class SEIConnector:
         self._last_docs: list[dict] = []
         self._last_related: list[dict] = []
         self._lock = threading.Lock()
-        # Estado em tempo real da investigação da IA (para a UI mostrar ao vivo)
-        self.ai_live_status = {
-            "running": False,
-            "step": "",
-            "logs": [],
-            "screenshot": None,
-        }
-
-    def push_ai_log(self, msg: str, shot: str | None = None):
-        self.ai_live_status["step"] = msg
-        self.ai_live_status["logs"].append({"ts": time.strftime("%H:%M:%S"), "msg": msg})
-        if len(self.ai_live_status["logs"]) > 40:
-            self.ai_live_status["logs"] = self.ai_live_status["logs"][-40:]
-        if shot:
-            self.ai_live_status["screenshot"] = shot
-
-    def reset_ai_log(self, running: bool = True):
-        self.ai_live_status = {"running": running, "step": "Iniciando investigação no SEI…", "logs": [], "screenshot": None}
 
     def _ensure_thread(self):
         with self._lock:
@@ -542,47 +520,6 @@ class SEIConnector:
             "url": self._page.url,
         }
 
-    def _op_pesquisar_sei(self, termo: str) -> dict:
-        """Pesquisa livre no SEI (por nº de contrato, nº de processo ou palavra-chave) e retorna resultados."""
-        if not self._is_alive():
-            return {"ok": False, "error": "Janela do SEI fechada."}
-        pesq = self._page.locator("#txtPesquisaRapida")
-        if pesq.count() == 0:
-            return {"ok": False, "error": "Barra de pesquisa rápida não encontrada neste perfil do SEI."}
-        pesq.first.fill(str(termo or "").strip())
-        pesq.first.press("Enter")
-        try:
-            self._page.wait_for_load_state("networkidle", timeout=12000)
-        except Exception:
-            time.sleep(2.0)
-        time.sleep(1.2)
-        # Se caiu direto num processo, extrai a árvore; se caiu numa lista de resultados de pesquisa, extrai os resultados
-        arvore = self._get_arvore_frame()
-        if arvore is not None:
-            docs, related = self._extract_docs_and_related(expand_folders=True)
-            return {
-                "ok": True,
-                "tipo": "processo_aberto",
-                "total_docs": len(docs),
-                "docs": docs,
-                "processos_relacionados": related,
-            }
-        resultados = self._page.evaluate(
-            """() => {
-                const out = [];
-                document.querySelectorAll('table.pesquisaResultado tr, .resultado tr, a[href*="procedimento_trabalhar"], a[href*="protocolo"]').forEach((el, i) => {
-                    const txt = (el.innerText || '').replace(/\\s+/g, ' ').trim();
-                    const a = el.tagName === 'A' ? el : el.querySelector('a');
-                    if (txt && txt.length > 5) {
-                        const mP = txt.match(/\\d{5}\\.\\d{6}\\/\\d{4}-\\d{2}/);
-                        out.push({ idx: i, protocolo: mP ? mP[0] : '', texto: txt.slice(0, 300), href: a ? (a.getAttribute('href') || '') : '' });
-                    }
-                });
-                return out.slice(0, 40);
-            }"""
-        )
-        return {"ok": True, "tipo": "lista_pesquisa", "resultados": resultados}
-
     def _op_ler_arvore_atual(self) -> dict:
         if not self._is_alive():
             return {"ok": False, "error": "Janela do SEI fechada."}
@@ -596,150 +533,6 @@ class SEIConnector:
             "processos_relacionados": related,
             "screenshot": shot,
             "url": self._page.url,
-        }
-
-    def _op_inspecionar_documento(self, sei_id: str) -> dict:
-        """
-        Clica em um documento específico no SEI (Ofício, Despacho, Nota Técnica ou PDF de Medição/RDO/Fotos)
-        e LÊ o conteúdo real dele (texto HTML, texto extraído das primeiras páginas do PDF via PyMuPDF
-        e screenshot da visualização para o Gemini Vision analisar datas, retificações, carimbos e tabelas).
-        """
-        if not self._is_alive():
-            return {"ok": False, "error": "Janela do SEI fechada."}
-
-        alvo = next((d for d in self._last_docs if str(d.get("sei_id")) == str(sei_id)), None)
-        if not alvo:
-            self._extract_docs_and_related(expand_folders=False)
-            alvo = next((d for d in self._last_docs if str(d.get("sei_id")) == str(sei_id)), None)
-        if not alvo:
-            return {"ok": False, "error": f"Documento sei_id={sei_id} não encontrado na árvore atual."}
-
-        arvore_frame = self._get_arvore_frame()
-        texto_extraido = ""
-        vis_screenshot_b64 = None
-        tipo_conteudo = "desconhecido"
-
-        try:
-            if arvore_frame is not None and alvo.get("anchor_id"):
-                arvore_frame.locator(f"#{alvo['anchor_id']}").first.click(timeout=8000)
-                time.sleep(1.5)
-                vis_frame = self._get_vis_frame()
-                if vis_frame is not None:
-                    # Verifica se há iframe filho (No SEI 4.0, ifrVisualizacao contém ifrArvoreHtml ou PDF)
-                    inner_txt = ""
-                    pdf_url = ""
-                    for fr in self._page.frames:
-                        if fr == arvore_frame or fr == self._page.main_frame:
-                            continue
-                        try:
-                            t = fr.evaluate("() => document.body ? document.body.innerText : ''") or ""
-                            if len(t.strip()) > len(inner_txt):
-                                inner_txt = t.strip()
-                            u = fr.evaluate(
-                                """() => {
-                                    const el = document.querySelector('iframe[src*="documento_download"], iframe[src*="anexo"], embed[src], object[data], a[href*="documento_download"]');
-                                    return el ? (el.src || el.data || el.href || '') : '';
-                                }"""
-                            ) or ""
-                            if u and not pdf_url:
-                                pdf_url = u
-                        except Exception:
-                            pass
-
-                    if len(inner_txt) > 80 and " Clique aqui para visualizar" not in inner_txt:
-                        tipo_conteudo = "html_sei"
-                        texto_extraido = inner_txt[:6000]
-                    elif pdf_url:
-                        tipo_conteudo = "pdf_anexo"
-                        try:
-                            resp = self._ctx.request.get(pdf_url, timeout=20000)
-                            if resp.ok and b"%PDF" in resp.body()[:10]:
-                                import fitz
-                                doc_pdf = fitz.open(stream=resp.body(), filetype="pdf")
-                                pgs_txt = []
-                                # Lê as 3 primeiras páginas e a última (onde ficam capa, período, resumo, Curva S e assinaturas)
-                                idxs = list(dict.fromkeys([0, 1, 2, len(doc_pdf) - 1]))
-                                for pi in idxs:
-                                    if 0 <= pi < len(doc_pdf):
-                                        pgs_txt.append(f"--- Página {pi+1}/{len(doc_pdf)} ---\n" + doc_pdf[pi].get_text("text"))
-                                # Se a página 1 não tiver texto (PDF escaneado), renderiza a pág 1 em JPEG para o Gemini Vision!
-                                full_t = "\n".join(pgs_txt).strip()
-                                texto_extraido = f"[PDF com {len(doc_pdf)} página(s)]\n" + full_t[:6000]
-                                if len(full_t) < 60 and len(doc_pdf) > 0:
-                                    pix = doc_pdf[0].get_pixmap(dpi=130)
-                                    vis_screenshot_b64 = base64.b64encode(pix.tobytes("jpeg")).decode("ascii")
-                                doc_pdf.close()
-                        except Exception as e:
-                            texto_extraido = f"[Aviso ao ler PDF: {e}]"
-
-                    # Sempre tira um screenshot da janela/visualização caso o texto seja curto
-                    if not vis_screenshot_b64 and len(texto_extraido) < 250:
-                        raw_shot = self._page.screenshot(type="jpeg", quality=65, full_page=False)
-                        vis_screenshot_b64 = base64.b64encode(raw_shot).decode("ascii")
-
-            elif alvo.get("href"):
-                href = alvo["href"]
-                if not href.startswith("http"):
-                    href = "https://sei.dnit.gov.br/sei/" + href.lstrip("/")
-                resp = self._ctx.request.get(href, timeout=20000)
-                if resp.ok:
-                    body_bytes = resp.body()
-                    if b"%PDF" in body_bytes[:10]:
-                        tipo_conteudo = "pdf_direto"
-                        import fitz
-                        doc_pdf = fitz.open(stream=body_bytes, filetype="pdf")
-                        pgs_txt = [f"--- Pág {i+1}/{len(doc_pdf)} ---\n" + doc_pdf[i].get_text("text") for i in range(min(3, len(doc_pdf)))]
-                        full_t = "\n".join(pgs_txt).strip()
-                        texto_extraido = f"[PDF com {len(doc_pdf)} página(s)]\n" + full_t[:6000]
-                        if len(full_t) < 60 and len(doc_pdf) > 0:
-                            pix = doc_pdf[0].get_pixmap(dpi=130)
-                            vis_screenshot_b64 = base64.b64encode(pix.tobytes("jpeg")).decode("ascii")
-                        doc_pdf.close()
-                    else:
-                        tipo_conteudo = "html_direto"
-                        html_str = body_bytes.decode("utf-8", errors="ignore")
-                        limpo = re.sub(r"<script[\s\S]*?</script>|<style[\s\S]*?</style>", " ", html_str, flags=re.I)
-                        limpo = re.sub(r"<[^>]+>", " ", limpo)
-                        texto_extraido = re.sub(r"\s+", " ", limpo).strip()[:6000]
-        except Exception as e:
-            return {"ok": False, "error": f"Falha ao inspecionar {sei_id}: {e}"}
-
-        return {
-            "ok": True,
-            "sei_id": alvo["sei_id"],
-            "titulo": alvo["titulo"],
-            "pasta": alvo.get("pasta", ""),
-            "cancelado": alvo.get("cancelado", False),
-            "tipo_conteudo": tipo_conteudo,
-            "texto": texto_extraido,
-            "image_b64": vis_screenshot_b64,
-        }
-
-    def _op_abrir_processo_relacionado(self, protocolo: str) -> dict:
-        """Abre um processo relacionado (ex: processo individual de uma medição específica) e lê sua árvore completa."""
-        if not self._is_alive():
-            return {"ok": False, "error": "Janela do SEI fechada."}
-        arvore_frame = self._get_arvore_frame()
-        clicou = False
-        if arvore_frame is not None:
-            loc = arvore_frame.locator(f"a:has-text('{protocolo}')")
-            if loc.count() > 0:
-                try:
-                    loc.first.click(timeout=6000)
-                    time.sleep(2.0)
-                    clicou = True
-                except Exception:
-                    pass
-        if not clicou:
-            return self._op_abrir_processo(protocolo, "", expand_all=True)
-        self._current_proc = protocolo
-        docs, related = self._extract_docs_and_related(expand_folders=True)
-        return {
-            "ok": True,
-            "processo": protocolo,
-            "total_docs": len(docs),
-            "docs": docs,
-            "processos_relacionados": related,
         }
 
     def _op_baixar_documentos(self, sei_ids: list[str], contrato_num: str, ym: str) -> dict:

@@ -10,7 +10,9 @@ __pycache__/
 ~$*
 
 # Segredos: NUNCA enviar
-ai_config.json
+# (perfil do navegador guarda a sessao de login do SEI)
+sei_profile/
+sei_downloads/
 .env
 .env.*
 .claude/

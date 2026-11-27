@@ -1075,7 +1075,7 @@ function renderProd(v){const P=PROD[cur.prod];const cx=ctxBase(rel);const cs=inc
   else{const c=cById(cur.tab);const cxc=ctxC(cx,c);
     body.append(h("div",{class:"row",style:"align-items:center;justify-content:space-between;gap:10px"},
       h("div",{class:"hint",style:"flex:1 1 auto"},`${c.empresa} · ${c.rodovia||"BR-230/PA"} · km ${fmt2(c.kmIni)} a ${fmt2(c.kmFim)} (${fmt2(extensao(c))} km) · SNV ${c.snvIni||"?"} a ${c.snvFim||"?"} · ${fmtData(c.inicio)||"?"} a ${fmtData(c.termino)||"?"}`),
-      h("button",{class:"btn small primary",style:"flex:0 0 auto",onclick:()=>window.abrirConectorSEI&&window.abrirConectorSEI({prod:cur.prod,ym:cur.ym,contratoNum:numContrato(c.numero),scope:c.id})},`✦ Robô SEI: Buscar ${c.numero} p/ RT-${cur.prod}`)));
+      h("button",{class:"btn small primary",style:"flex:0 0 auto",onclick:()=>window.abrirConectorSEI&&window.abrirConectorSEI({prod:cur.prod,ym:cur.ym,contratoNum:numContrato(c.numero),scope:c.id})},`SEI: Buscar ${c.numero} p/ RT-${cur.prod}`)));
     if(temSei(cur.prod)){const on=semSei(rel,c.id);
       const ck=h("input",{type:"checkbox",id:"semSei-"+c.id,checked:on,onchange:e=>{rel.semSei=rel.semSei||{};if(e.target.checked)rel.semSei[c.id]=true;else delete rel.semSei[c.id];changed();render();}});
       body.append(h("div",{class:"row",style:"align-items:center;gap:8px"},h("label",{class:"chip",style:"flex:0 0 auto",title:"A medição deste contrato ainda não está no SEI neste mês"},ck,"Medição não disponível no SEI")));
