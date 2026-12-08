@@ -1,12 +1,12 @@
 /* ============ Header: Aparência (Claro/Escuro/Sistema), Paletas & Perfil ============ */
 (function initHeaderPersonalizacao(){
   const PALETAS=[
-    {id:"verde",nome:"Verde DNIT",accent:"#2d8a2e",side:"#0e210f",
+    {id:"azul",nome:"Azul DNIT",accent:"#1b4487",side:"#183868",
+      light:{bg:"#ffffff",panel:"#ffffff",soft:"#f4f7fb",line:"#dce3ef",tint:"#e5edf8",accent:"#1b4487",accentInk:"#ffffff",mark:"#2e5fb0",side:"#183868",sideMuted:"#a9bcdc"},
+      dark:{bg:"#0a111d",panel:"#121c2d",soft:"#17233a",line:"#24344f",tint:"#1a2d4e",accent:"#6ea0ee",accentInk:"#06101f",mark:"#4d82d6",side:"#071020",sideMuted:"#8399bd"}},
+    {id:"verde",nome:"Verde",accent:"#2d8a2e",side:"#0e210f",
       light:{bg:"#f1f4ea",panel:"#ffffff",soft:"#f6f8f2",line:"#e2e7da",tint:"#e6f2df",accent:"#2d8a2e",accentInk:"#ffffff",mark:"#3fa535",side:"#0e210f",sideMuted:"#8fa58a"},
       dark:{bg:"#0c120c",panel:"#141c14",soft:"#1a231a",line:"#253125",tint:"#1b2f1c",accent:"#5bbf4e",accentInk:"#071108",mark:"#4cb43f",side:"#081208",sideMuted:"#869a81"}},
-    {id:"azul",nome:"Azul Rodoviário",accent:"#1d4ed8",side:"#0b1c36",
-      light:{bg:"#eef3fa",panel:"#ffffff",soft:"#f5f8fc",line:"#dce5f2",tint:"#dbeafe",accent:"#1d4ed8",accentInk:"#ffffff",mark:"#2563eb",side:"#0b1c36",sideMuted:"#8ea4c4"},
-      dark:{bg:"#090f1a",panel:"#111b2b",soft:"#162236",line:"#23334d",tint:"#172a4a",accent:"#60a5fa",accentInk:"#071224",mark:"#3b82f6",side:"#071224",sideMuted:"#849bbb"}},
     {id:"petroleo",nome:"Petróleo",accent:"#0f766e",side:"#082124",
       light:{bg:"#edf6f5",panel:"#ffffff",soft:"#f4fafa",line:"#d7e8e6",tint:"#ccfbf1",accent:"#0f766e",accentInk:"#ffffff",mark:"#14b8a6",side:"#082124",sideMuted:"#89b0b3"},
       dark:{bg:"#081213",panel:"#101e20",soft:"#152629",line:"#22393d",tint:"#133235",accent:"#2dd4bf",accentInk:"#041a18",mark:"#14b8a6",side:"#061618",sideMuted:"#7da3a6"}},
@@ -32,9 +32,9 @@
   const getLS=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v;}catch{return d;}};
   const setLS=(k,v)=>{try{localStorage.setItem(k,v);}catch{}};
 
-  let curMode=getLS(K_MODE,"system");
-  let curPal=getLS(K_PAL,"verde");
-  let curCustom=getLS(K_CUSTOM,"#2d8a2e");
+  let curMode=getLS(K_MODE,"light");
+  let curPal=getLS(K_PAL,"azul");
+  let curCustom=getLS(K_CUSTOM,"#1b4487");
 
   function isDarkNow(){return curMode==="dark"||(curMode==="system"&&mq.matches);}
   function applyTheme(){
@@ -49,7 +49,7 @@
     vars.forEach(v=>st.removeProperty(v));
 
     if(curPal==="custom"){
-      const hex=curCustom||"#2d8a2e";
+      const hex=curCustom||"#1b4487";
       if(dark){
         st.setProperty("--accent",`color-mix(in srgb, ${hex} 72%, #ffffff)`);
         st.setProperty("--accent-ink","#0a0f0a");
@@ -129,7 +129,7 @@
   const btnReset=document.getElementById("btnResetTheme");
   if(btnReset){
     btnReset.addEventListener("click",()=>{
-      curMode="system";curPal="verde";curCustom="#2d8a2e";
+      curMode="light";curPal="azul";curCustom="#1b4487";
       setLS(K_MODE,curMode);setLS(K_PAL,curPal);setLS(K_CUSTOM,curCustom);
       applyTheme();if(typeof toast==="function")toast("Tema restaurado para o padrão DNIT.");
     });
@@ -151,7 +151,7 @@
 
   // Mode badge (Local vs Nuvem)
   const badge=document.getElementById("tbModeBadge");
-  if(badge)badge.textContent=window.RT_NUVEM?"Nuvem Supabase":"Modo Local";
+  if(badge&&!window.__rtStorageMode)badge.textContent=window.RT_NUVEM?"Nuvem Supabase":"Modo Local";
 
   mq.addEventListener("change",()=>{if(curMode==="system")applyTheme();});
   applyTheme();
@@ -356,7 +356,8 @@
       const isSel=ym===activeYm;
       const isToday=ym===todayYm;
       const hasSaved=savedYmsSet.has(ym);
-      const cls=["mp-cell",isSel?"selected":"",isToday?"today":""].filter(Boolean).join(" ");
+      const isTrab=ym===mesTrabalho();
+      const cls=["mp-cell",isSel?"selected":"",isToday?"today":"",isTrab?"trabalho":""].filter(Boolean).join(" ");
       cells+=`
         <button type="button" class="${cls}" data-ym="${ym}" ${disabled?"disabled":""} title="${MESES_TIT[m-1]} de ${mpViewYear}${!disabled?" · "+num+"º relatório":""}${hasSaved?" (salvo)":""}">
           ${hasSaved&&!disabled?'<span class="mp-saved-dot" aria-hidden="true"></span>':""}
@@ -366,6 +367,18 @@
       `;
     }
     mpGrid.innerHTML=cells;
+    renderTrabalho(activeYm);
+  }
+
+  function mesTrabalho(){return (typeof cfg!=="undefined"&&cfg.mesTrabalho)||"";}
+  function renderTrabalho(activeYm){
+    const t=mesTrabalho();
+    const rot=ym=>`${numRel(ym)}ª · ${MESES_CURTO[Number(ym.slice(5))-1]}/${ym.slice(0,4)}`;
+    document.getElementById("mpTrabTxt").textContent=t?`Em montagem: ${rot(t)}`:"Nenhuma medição em montagem";
+    document.getElementById("mpBtnTrabIr").hidden=!t||t===activeYm;
+    const def=document.getElementById("mpBtnTrabDef");
+    def.hidden=t===activeYm;
+    def.textContent=`Marcar ${numRel(activeYm)}ª`;
   }
 
   function positionMonthPop(){
@@ -420,6 +433,15 @@
     if(typeof ymAdd==="function")selectYm(ymAdd(ymNow(),-1));
   });
   document.getElementById("mpBtnToday")?.addEventListener("click",()=>selectYm(ymNow()));
+  document.getElementById("mpBtnTrabIr")?.addEventListener("click",()=>selectYm(mesTrabalho()));
+  document.getElementById("mpBtnTrabDef")?.addEventListener("click",()=>{
+    // Antes de o cadastro carregar, gravar sobrescreveria a supervisão com os valores padrão.
+    if(typeof dbReady==="undefined"||!dbReady||!cur.ym)return;
+    cfg.mesTrabalho=cur.ym;
+    salvarDoc("config/supervisao",cfg);
+    renderMonthPop();
+    toast(`${numRel(cur.ym)}ª medição marcada como em montagem. O Elaborador passa a abrir nela.`);
+  });
 
   syncMonthTrigger();
 
@@ -554,92 +576,28 @@
 
   applySidebarState();
 
-  /* ---- Lenis Smooth Scroll (inércia sedosa + proteção anti-jump de encoder de mouse e limites) ---- */
-  if(typeof window.Lenis==="function"&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
-    const lenisInstances=new Set();
-
-    // Filtro anti-bounce para rodinha de mouse com encoder gasto/sujo:
-    // se em <85ms vier um pulso contrário isolado após uma sequência na mesma direção, ignora o glitch.
-    let lastDir=0, lastTime=0, streak=0;
-    window.addEventListener("wheel",e=>{
-      if(!e.deltaY)return;
-      const dir=Math.sign(e.deltaY);
-      const now=performance.now();
-      const dt=now-lastTime;
-      if(dir===lastDir&&dt<180){
-        streak++;
-        lastTime=now;
-        return;
-      }
-      if(lastDir!==0&&dir!==lastDir&&dt<85&&streak>=1&&Math.abs(e.deltaY)<=140){
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        return;
-      }
-      lastDir=dir;
-      streak=1;
+  /* ---- Rolagem nativa do navegador (a rolagem com inércia por script deixava a tela atrasada) ---- */
+  // Filtro anti-bounce para rodinha de mouse com encoder gasto/sujo:
+  // se em <85ms vier um pulso contrário isolado após uma sequência na mesma direção, ignora o glitch.
+  let lastDir=0, lastTime=0, streak=0;
+  window.addEventListener("wheel",e=>{
+    if(!e.deltaY)return;
+    const dir=Math.sign(e.deltaY);
+    const now=performance.now();
+    const dt=now-lastTime;
+    if(dir===lastDir&&dt<180){
+      streak++;
       lastTime=now;
-    },{capture:true,passive:false});
-
-    const attachLenis=(el,opts={})=>{
-      if(!el||el.__rtLenis)return el?.__rtLenis;
-      const inst=new window.Lenis({
-        wrapper:el,
-        content:el,
-        lerp:0.085,
-        smoothWheel:true,
-        wheelMultiplier:1.15,
-        touchMultiplier:1.4,
-        autoResize:true,
-        ...opts
-      });
-      el.__rtLenis=inst;
-      lenisInstances.add(inst);
-      return inst;
-    };
-
-    const lenis=new window.Lenis({
-      lerp:0.08,
-      smoothWheel:true,
-      wheelMultiplier:1.15,
-      touchMultiplier:1.5,
-      autoResize:true,
-      prevent:node=>{
-        if(!node||!(node instanceof Element))return false;
-        const inner=node.closest(".side,.med-modal-bd,.checks,textarea,select");
-        if(!inner)return false;
-        return inner.scrollHeight>inner.clientHeight+2;
-      }
-    });
-    window.__rtLenis=lenis;
-    lenisInstances.add(lenis);
-
-    if(sideEl)attachLenis(sideEl,{lerp:0.09,wheelMultiplier:1.1});
-
-    // Sincroniza limites do Lenis somente quando o layout muda (com debounce para não travar)
-    let moT=0;
-    const mo=new MutationObserver(()=>{
-      if(moT)return;
-      moT=setTimeout(()=>{
-        moT=0;
-        lenis.resize();
-        document.querySelectorAll(".med-modal-bd,.checks").forEach(el=>{
-          if(!el.__rtLenis&&el.scrollHeight>el.clientHeight+4)attachLenis(el,{lerp:0.085,wheelMultiplier:1.15});
-        });
-        for(const inst of [...lenisInstances]){
-          if(inst!==lenis&&inst.options?.wrapper instanceof Element&&!document.body.contains(inst.options.wrapper)){
-            try{inst.destroy();}catch{}
-            lenisInstances.delete(inst);
-          }
-        }
-      },120);
-    });
-    mo.observe(document.body,{childList:true,subtree:true});
-
-    function rafLenis(time){
-      for(const inst of lenisInstances)inst.raf(time);
-      requestAnimationFrame(rafLenis);
+      return;
     }
-    requestAnimationFrame(rafLenis);
-  }
+    if(lastDir!==0&&dir!==lastDir&&dt<85&&streak>=1&&Math.abs(e.deltaY)<=140){
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+    lastDir=dir;
+    streak=1;
+    lastTime=now;
+  },{capture:true,passive:false});
+
 })();

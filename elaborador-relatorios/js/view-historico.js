@@ -4,6 +4,7 @@ function renderHistorico(v){
   const {y,m}=ymParts(cur.ym);
   const mesNome=MESES[m-1];
   const bento=h("div",{class:"home-bento"});
+  let ultimaNum=0; // número da última medição do histórico
 
   const hero=h("section",{class:"home-hero"},
     h("div",{class:"home-hero-main"},
@@ -16,11 +17,11 @@ function renderHistorico(v){
         h("button",{class:"btn primary",onclick:()=>irHome()},"← Voltar ao Painel Geral"),
         h("button",{class:"btn",onclick:()=>window.open("http://127.0.0.1:8050","_blank")},"Abrir SGM-DNIT Completo ↗"))));
 
-  const kpiWrap=h("div",{class:"home-kpi-grid"},h("p",{class:"empty"},"Carregando base histórica de medições…"));
+  const kpiWrap=h("div",{class:"home-kpi-grid kpi-valores"},h("p",{class:"empty"},"Carregando base histórica de medições…"));
   const finBarSlot=h("div",{id:"histFinBar"});
   const chartSlot=h("div",{id:"histChart"});
   const gridSlot=h("div",{id:"histGrid"});
-  const extraSlot=h("div",{class:"home-split"});
+  const extraSlot=h("div",{class:"home-split empilha"});
 
   bento.append(hero,kpiWrap,finBarSlot,chartSlot,gridSlot,extraSlot);
   v.append(bento);
@@ -38,7 +39,7 @@ function renderHistorico(v){
     document.querySelectorAll(".med-modal-bg").forEach(el=>el.remove());
     const bg=h("div",{class:"med-modal-bg"});
     const fechar=()=>{bg.remove();document.removeEventListener("keydown",onEsc);};
-    const onEsc=e=>{if(e.key==="Escape")fechar();};
+    const onEsc=e=>{if(e.key==="Escape"||!bg.isConnected)fechar();};
     document.addEventListener("keydown",onEsc);
     bg.addEventListener("click",e=>{if(e.target===bg)fechar();});
 
@@ -136,10 +137,10 @@ function renderHistorico(v){
         h("div",{class:"med-modal-ft"},
           h("div",{style:"display:flex;gap:6px"},
             num>1?h("button",{class:"btn small",onclick:()=>abrirModalMedicao(num-1)},`‹ ${num-1}ª Medição`):null,
-            num<47?h("button",{class:"btn small",onclick:()=>abrirModalMedicao(num+1)},`${num+1}ª Medição ›`):null),
+            num<ultimaNum?h("button",{class:"btn small",onclick:()=>abrirModalMedicao(num+1)},`${num+1}ª Medição ›`):null),
           h("div",{style:"display:flex;gap:8px"},
             h("button",{class:"btn small",onclick:fechar},"Fechar"),
-            h("button",{class:"btn small primary",onclick:()=>{fechar();irMes(ymMed);irHome();}},`Abrir ${md.mes_label||perDe(ymMed)} no Elaborador →`))));
+            h("button",{class:"btn small primary",onclick:async()=>{fechar();await irMes(ymMed);irHome();}},`Abrir ${md.mes_label||perDe(ymMed)} no Elaborador →`))));
     }catch(e){
       if(!document.body.contains(bg))return;
       modal.querySelector(".med-modal-bd").innerHTML="";
@@ -158,6 +159,7 @@ function renderHistorico(v){
     const meds=data.medicoes||[];
     const ult=data.ultima_aprovada||{};
     const pend=data.medicao_pendente;
+    ultimaNum=Math.max(0,...meds.map(x=>x.numero));
     const globalPI=Number(ult.valor_global_pi||28402298.31);
     const acumAprovPI=Number(ult.valor_acumulado_pi||0);
     const pendPI=Number(pend?.valor_mes_pi||0);
@@ -172,11 +174,11 @@ function renderHistorico(v){
     kpiWrap.append(
       stat("Valor Global do Contrato (PI)",fmtMoeda(globalPI),`Contrato 02 00393/2022 · 2ª Adequação vigente`,
         h("span",{class:"pill"},"100% teto")),
-      stat("Total Medido Aprovado (PI)",fmtMoeda(acumAprovPI),`1ª a ${ult.numero||46}ª aprovadas · Média ${fmtCurto(mediaMensal)}/mês`,
+      stat("Total Medido Aprovado (PI)",fmtMoeda(acumAprovPI),`1ª a ${ult.numero||"—"}ª aprovadas · Média ${fmtCurto(mediaMensal)}/mês`,
         h("span",{class:"pill"},`${pctAprov.toFixed(2)}%`)),
-      stat("Total Geral Somado (1ª–47ª)",fmtMoeda(somaTodasPI),`Inclui 47ª pendente (${fmtMoeda(pendPI)} PI)`,
+      stat(`Total Geral Somado (1ª–${ultimaNum}ª)`,fmtMoeda(somaTodasPI),pend?`Inclui ${pend.numero}ª pendente (${fmtMoeda(pendPI)} PI)`:"Todas as medições aprovadas",
         h("span",{class:"pill mid"},`${((somaTodasPI/globalPI)*100).toFixed(2)}%`)),
-      stat("Saldo Contratual Restante (PI)",fmtMoeda(saldoAprovPI),`Empenho 2026: ${fmtMoeda(data.saldo_empenho)} · Prateleira: ${fmtCurto(data.total_prateleira_pi)}`,
+      stat("Saldo Contratual Restante (PI)",fmtMoeda(saldoAprovPI),`Saldo de empenho: ${fmtMoeda(data.saldo_empenho)} · Prateleira: ${fmtCurto(data.total_prateleira_pi)}`,
         h("span",{class:"pill"+(data.saldo_empenho<=0?" bad":"")},data.saldo_empenho<=0?"Empenho zerado":"Saldo livre"))
     );
 
@@ -189,17 +191,17 @@ function renderHistorico(v){
           h("h3",{style:"font-size:16px;font-weight:800;margin-top:2px"},"Execução Acumulada vs. Valor Global (PI)")),
         h("div",{class:"med-fin-nums"},
           h("span",null,"Aprovado: ",h("b",null,`${fmtMoeda(acumAprovPI)} (${pctAprov.toFixed(1)}%)`)),
-          h("span",null,"47ª Pendente: ",h("b",null,`${fmtMoeda(pendPI)} (+${pctPend.toFixed(1)}%)`)),
+          pend?h("span",null,`${pend.numero}ª Pendente: `,h("b",null,`${fmtMoeda(pendPI)} (+${pctPend.toFixed(1)}%)`)):null,
           h("span",null,"Saldo: ",h("b",null,fmtMoeda(saldoAprovPI))))),
       h("div",{class:"med-fin-track",title:`Aprovado ${pctAprov.toFixed(2)}% · Pendente ${pctPend.toFixed(2)}%`},
         h("div",{class:"med-fin-seg-aprov",style:`width:${Math.min(100,pctAprov)}%`}),
         h("div",{class:"med-fin-seg-pend",style:`width:${Math.min(100-pctAprov,pctPend)}%`})),
       h("div",{class:"med-fin-legend"},
-        h("span",null,h("i",{style:"background:var(--accent)"}),`Medições Aprovadas (1ª a ${ult.numero||46}ª)`),
-        h("span",null,h("i",{style:"background:var(--warn)"}),"47ª Medição (Rascunho / Em fechamento)"),
+        h("span",null,h("i",{style:"background:var(--accent)"}),`Medições Aprovadas (1ª a ${ult.numero||"—"}ª)`),
+        pend?h("span",null,h("i",{style:"background:var(--warn)"}),`${pend.numero}ª Medição (${pend.status||"Em fechamento"})`):null,
         h("span",null,h("i",{style:"background:var(--line)"}),"Saldo Contratual a Medir"))));
 
-    // 3. Gráfico Interativo de Evolução Mensal (1ª a 47ª)
+    // 3. Gráfico Interativo de Evolução Mensal
     const maxVal=Math.max(1,...meds.map(x=>Number(x.valor_mes_pi)||0));
     chartSlot.innerHTML="";
     chartSlot.append(h("section",{class:"med-chart-card"},
@@ -322,7 +324,7 @@ function renderHistorico(v){
                 h("td",null,h("span",{class:"pill"+((e.saldo_disponivel||0)<=0?" bad":"")},e.status||"—")))))))
           :h("p",{class:"empty"},"Nenhum empenho cadastrado."))),
       h("section",{class:"card"},
-        h("div",{class:"ch"},h("h3",null,"Serviços na Prateleira (Jun–Nov/2026)"),h("span",{class:"tag"},`${(data.prateleira||[]).length} item(ns)`)),
+        h("div",{class:"ch"},h("h3",null,"Serviços na Prateleira"),h("span",{class:"tag"},`${(data.prateleira||[]).length} item(ns)`)),
         h("div",{class:"cb"},
           (data.prateleira||[]).length?h("div",{class:"tblwrap"},
             h("table",{class:"t"},

@@ -1,9 +1,9 @@
 // Aplica tema, paleta, cor personalizada e largura do menu ANTES do 1º frame (zero flash verde/branco)
 (function(){
   try{
-    const mode=localStorage.getItem("rt.theme.mode")||"system";
-    const pal=localStorage.getItem("rt.theme.palette")||"verde";
-    const custom=localStorage.getItem("rt.theme.customHex")||"#2d8a2e";
+    const mode=localStorage.getItem("rt.theme.mode")||"light";
+    const pal=localStorage.getItem("rt.theme.palette")||"azul";
+    const custom=localStorage.getItem("rt.theme.customHex")||"#1b4487";
     const sideW=localStorage.getItem("rt.sidebar.width");
     const root=document.documentElement;
     if(sideW&&Number(sideW)>=205&&Number(sideW)<=420)root.style.setProperty("--side-w",sideW+"px");
@@ -13,7 +13,7 @@
     const dark=mode==="dark"||(mode==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);
     const P={
       verde:{l:{bg:"#f1f4ea",panel:"#ffffff",soft:"#f6f8f2",line:"#e2e7da",tint:"#e6f2df",accent:"#2d8a2e",accentInk:"#ffffff",mark:"#3fa535",side:"#0e210f",sideMuted:"#8fa58a"},d:{bg:"#0c120c",panel:"#141c14",soft:"#1a231a",line:"#253125",tint:"#1b2f1c",accent:"#5bbf4e",accentInk:"#071108",mark:"#4cb43f",side:"#081208",sideMuted:"#869a81"}},
-      azul:{l:{bg:"#eef3fa",panel:"#ffffff",soft:"#f5f8fc",line:"#dce5f2",tint:"#dbeafe",accent:"#1d4ed8",accentInk:"#ffffff",mark:"#2563eb",side:"#0b1c36",sideMuted:"#8ea4c4"},d:{bg:"#090f1a",panel:"#111b2b",soft:"#162236",line:"#23334d",tint:"#172a4a",accent:"#60a5fa",accentInk:"#071224",mark:"#3b82f6",side:"#071224",sideMuted:"#849bbb"}},
+      azul:{l:{bg:"#ffffff",panel:"#ffffff",soft:"#f4f7fb",line:"#dce3ef",tint:"#e5edf8",accent:"#1b4487",accentInk:"#ffffff",mark:"#2e5fb0",side:"#183868",sideMuted:"#a9bcdc"},d:{bg:"#0a111d",panel:"#121c2d",soft:"#17233a",line:"#24344f",tint:"#1a2d4e",accent:"#6ea0ee",accentInk:"#06101f",mark:"#4d82d6",side:"#071020",sideMuted:"#8399bd"}},
       petroleo:{l:{bg:"#edf6f5",panel:"#ffffff",soft:"#f4fafa",line:"#d7e8e6",tint:"#ccfbf1",accent:"#0f766e",accentInk:"#ffffff",mark:"#14b8a6",side:"#082124",sideMuted:"#89b0b3"},d:{bg:"#081213",panel:"#101e20",soft:"#152629",line:"#22393d",tint:"#133235",accent:"#2dd4bf",accentInk:"#041a18",mark:"#14b8a6",side:"#061618",sideMuted:"#7da3a6"}},
       indigo:{l:{bg:"#f1f1fa",panel:"#ffffff",soft:"#f7f7fc",line:"#e1e1f2",tint:"#e0e7ff",accent:"#4f46e5",accentInk:"#ffffff",mark:"#6366f1",side:"#141436",sideMuted:"#9b9cc4"},d:{bg:"#0b0b18",panel:"#141428",soft:"#1b1b33",line:"#2b2b4a",tint:"#22224a",accent:"#818cf8",accentInk:"#0b0b1f",mark:"#6366f1",side:"#0d0d24",sideMuted:"#9092ba"}},
       terracota:{l:{bg:"#faf2ee",panel:"#ffffff",soft:"#fcf7f4",line:"#eeded6",tint:"#ffedd5",accent:"#c2410c",accentInk:"#ffffff",mark:"#ea580c",side:"#241109",sideMuted:"#bc9b8c"},d:{bg:"#140c09",panel:"#1f140f",soft:"#281a14",line:"#3d281f",tint:"#3b1e11",accent:"#fb923c",accentInk:"#1c0c04",mark:"#f97316",side:"#180b06",sideMuted:"#b39282"}},
@@ -35,7 +35,7 @@
         st.setProperty("--line",`color-mix(in srgb, ${custom} 12%, #e2e6ea)`);
       }
     }else{
-      const t=(P[pal]||P.verde)[dark?"d":"l"];
+      const t=(P[pal]||P.azul)[dark?"d":"l"];
       st.setProperty("--bg",t.bg);st.setProperty("--panel",t.panel);st.setProperty("--soft",t.soft);st.setProperty("--line",t.line);
       st.setProperty("--tint",t.tint);st.setProperty("--accent",t.accent);st.setProperty("--accent-ink",t.accentInk);
       st.setProperty("--mark",t.mark);st.setProperty("--side",t.side);st.setProperty("--side-muted",t.sideMuted);

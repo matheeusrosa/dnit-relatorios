@@ -10,7 +10,8 @@ async function sincronizarTudoOneDrive(){
   if(!DB){toast("Banco de dados indisponível.","err");return;}
   try{
     progresso("Conectando à pasta do OneDrive…");
-    const resp=await fetch(`/api/onedrive/manifest?ym=${encodeURIComponent(cur.ym)}`);
+    const ym=cur.ym; // o mês escolhido no início vale para a sincronização inteira
+    const resp=await fetch(`/api/onedrive/manifest?ym=${encodeURIComponent(ym)}`);
     if(!resp.ok)throw new Error("Servidor ponte OneDrive não respondeu. Inicie pelo INICIAR_ELABORADOR_RT.bat.");
     const man=await resp.json();
     if(!man.ok)throw new Error(man.error||"Pasta do OneDrive inacessível.");
@@ -64,7 +65,6 @@ async function sincronizarTudoOneDrive(){
       const res=await lerPlanilhasFin(files,"fin");
       const nums=Object.keys(res.itens);
       if(nums.length){
-        const ym=cur.ym;
         const atual=FIN[ym]||finPara(ym)||{itens:{},arquivos:[]};
         const itens=clonar(atual.itens||{});
         for(const n of nums){
@@ -96,7 +96,6 @@ async function sincronizarTudoOneDrive(){
       const res=await lerPlanilhasFin(files,"ck");
       const nums=Object.keys(res.itens);
       if(nums.length){
-        const ym=cur.ym;
         const atual=FIN[ym]||finPara(ym)||{itens:{},arquivos:[]};
         const itens=clonar(atual.itens||{});
         for(const n of nums){
@@ -124,7 +123,6 @@ async function sincronizarTudoOneDrive(){
       const res=await lerPlanilhasFin(files,"bol");
       const nums=Object.keys(res.itens);
       if(nums.length){
-        const ym=cur.ym;
         const atual=FIN[ym]||finPara(ym)||{itens:{},arquivos:[]};
         const itens=clonar(atual.itens||{});
         for(const n of nums){

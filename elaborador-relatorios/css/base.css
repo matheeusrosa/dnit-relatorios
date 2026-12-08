@@ -1,21 +1,21 @@
 /* Layout: barra lateral fixa com os produtos (marcação de faixa amarela no item ativo) + área de edição em cartões por seção */
 :root{
-  --bg:#f1f4ea; --panel:#ffffff; --ink:#141b13; --muted:#66705f; --line:#e2e7da; --soft:#f6f8f2; --tint:#e6f2df;
-  --accent:#2d8a2e; --accent-ink:#ffffff; --mark:#3fa535;
-  --side:#0e210f; --side-ink:#e6efe2; --side-muted:#8fa58a; --side-hover:rgba(255,255,255,.06);
+  --bg:#ffffff; --panel:#ffffff; --ink:#14213a; --muted:#576582; --line:#dce3ef; --soft:#f4f7fb; --tint:#e5edf8;
+  --accent:#1b4487; --accent-ink:#ffffff; --mark:#2e5fb0;
+  --side:#183868; --side-ink:#e8eef9; --side-muted:#a9bcdc; --side-hover:rgba(255,255,255,.08);
   --ok:#2c7a3b; --warn:#9a5b00; --err:#c0362c; --warn-bg:#fff4e0; --err-bg:#fdecea; --ok-bg:#e3f3dc;
-  --shadow:0 1px 2px rgba(25,45,15,.05),0 0 0 1px var(--line);
+  --shadow:0 1px 2px rgba(20,45,90,.07),0 0 0 1px var(--line);
   --f-display:"Plus Jakarta Sans","Segoe UI",Arial,sans-serif;
   --f-body:"Plus Jakarta Sans","Segoe UI",Arial,sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0c120c; --panel:#141c14; --ink:#e5eee1; --muted:#98aa92; --line:#253125; --soft:#1a231a; --tint:#1b2f1c;
-  --accent:#5bbf4e; --accent-ink:#071108; --mark:#4cb43f; --side:#081208; --side-ink:#e3ecdf; --side-muted:#869a81;
+  --bg:#0a111d; --panel:#121c2d; --ink:#e4ebf7; --muted:#93a5c2; --line:#24344f; --soft:#17233a; --tint:#1a2d4e;
+  --accent:#6ea0ee; --accent-ink:#06101f; --mark:#4d82d6; --side:#071020; --side-ink:#e2e9f6; --side-muted:#8399bd;
   --ok:#74c983; --warn:#f0b25a; --err:#f28b82; --warn-bg:#33270f; --err-bg:#3a1c1a; --ok-bg:#163020; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0c120c; --panel:#141c14; --ink:#e5eee1; --muted:#98aa92; --line:#253125; --soft:#1a231a; --tint:#1b2f1c;
-  --accent:#5bbf4e; --accent-ink:#071108; --mark:#4cb43f; --side:#081208; --side-ink:#e3ecdf; --side-muted:#869a81;
+  --bg:#0a111d; --panel:#121c2d; --ink:#e4ebf7; --muted:#93a5c2; --line:#24344f; --soft:#17233a; --tint:#1a2d4e;
+  --accent:#6ea0ee; --accent-ink:#06101f; --mark:#4d82d6; --side:#071020; --side-ink:#e2e9f6; --side-muted:#8399bd;
   --ok:#74c983; --warn:#f0b25a; --err:#f28b82; --warn-bg:#33270f; --err-bg:#3a1c1a; --ok-bg:#163020; color-scheme:dark}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
@@ -53,10 +53,6 @@ body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:1
   background:color-mix(in srgb,var(--mark) 72%,rgba(255,255,255,.25));
   border:1.5px solid transparent;background-clip:content-box;
 }
-html.lenis,html.lenis body{height:auto}
-.lenis.lenis-smooth{scroll-behavior:auto!important}
-.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
-.lenis.lenis-stopped{overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
 h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
 .app{display:flex;min-height:100%}

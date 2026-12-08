@@ -19,17 +19,23 @@ Recursos integrados:
   4. Ponte OneDrive (somente leitura):
      - GET  /api/onedrive/manifest?ym=YYYY-MM -> descobre fichas SIAC, planilhas, checklists e mapas
      - GET  /api/onedrive/file?id=<token>     -> baixa/abre arquivo do OneDrive (suporta inline p/ PDF/imagem)
-     - POST /api/onedrive/open                -> abre arquivo/pasta no aplicativo padrão do Windows (opcional)
+     - POST /api/gerenciador/open             -> abre no Windows uma pasta ou documento das pastas de relatórios
+  5. Segurança: escuta só em 127.0.0.1 e recusa pedidos vindos de outros sites (confere Host e Origin).
 """
 
+import hashlib
 import http.server
 import json
 import mimetypes
 import os
 import re
+import shutil
 import socketserver
 import sqlite3
 import sys
+import threading
+import time
+import traceback
 import unicodedata
 import urllib.parse
 from datetime import datetime
@@ -55,12 +61,6 @@ except Exception:
     _dossier_scanner = None
 
 try:
-    from sei_connector import SEI as _SEI, CONTRATOS_SEI_MAP as _CONTRATOS_SEI_MAP
-except Exception:
-    _SEI = None
-    _CONTRATOS_SEI_MAP = {}
-
-try:
     import gerenciador_relatorios as _GER
 except Exception:
     _GER = None
@@ -72,7 +72,10 @@ MESES_PT = [
 MESES_ABR = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"]
 
 FILE_REGISTRY: dict[str, Path] = {}
-PATH_TO_ID: dict[str, str] = {}
+
+NOMES_LOCAIS = {"localhost", "127.0.0.1", "::1"}
+LIMITE_ENVIO = 200 * 1024 * 1024
+EXTENSOES_ABRIR = {".docx", ".doc", ".pdf", ".xlsx", ".xls", ".rar", ".zip", ".jpg", ".jpeg", ".png"}
 
 
 # ==================== Persistência Local em Disco (SQLite + Blobs) ====================
@@ -118,13 +121,56 @@ def init_local_storage():
 
 
 def _rt_conn():
-    con = sqlite3.connect(str(RT_LOCAL_DB))
+    con = sqlite3.connect(str(RT_LOCAL_DB), timeout=15)
     con.row_factory = sqlite3.Row
     return con
 
 
 def sanitize_blob_id(blob_id: str) -> str:
-    return re.sub(r"[^A-Za-z0-9._-]", "", str(blob_id or ""))[:120]
+    # sem ponto no começo: "." e ".." apontariam para pastas
+    return re.sub(r"[^A-Za-z0-9._-]", "", str(blob_id or "")).lstrip(".")[:120]
+
+
+# ==================== Proteções ====================
+def requisicao_local(headers) -> bool:
+    """Só atende a tela aberta neste computador. Sem isso, qualquer site visitado no navegador
+    poderia mandar pedidos para o servidor (abrir programas, gravar ou apagar dados)."""
+    host = (headers.get("Host") or "").strip().lower()
+    try:
+        nome = urllib.parse.urlsplit(f"//{host}").hostname
+    except ValueError:
+        return False
+    if nome not in NOMES_LOCAIS:
+        return False
+    origem = headers.get("Origin")
+    return origem is None or origem.strip().lower() == f"http://{host}"
+
+
+def caminho_para_abrir(pedido: str) -> str:
+    """Valida o que pode ser aberto no Windows: pastas e documentos das pastas de relatórios."""
+    alvo = os.path.abspath(os.path.expandvars(pedido))
+    chave = os.path.normcase(alvo)
+    raizes = [os.path.normcase(os.path.abspath(r)) for r in (ONEDRIVE_ROOT, BASE_DIR.parent)]
+    # confere o local antes de tocar no disco: só de consultar um caminho de rede o Windows já se conecta nele
+    if not any(chave == r or chave.startswith(r + os.sep) for r in raizes):
+        raise PermissionError("Só é possível abrir itens das pastas de relatórios.")
+    if not os.path.exists(alvo):
+        raise FileNotFoundError(f"Caminho não encontrado: {pedido}")
+    if not os.path.isdir(alvo) and os.path.splitext(alvo)[1].lower() not in EXTENSOES_ABRIR:
+        raise PermissionError("Esse tipo de arquivo não pode ser aberto por aqui.")
+    return alvo
+
+
+def substituir_arquivo(temp: Path, destino: Path):
+    """os.replace, insistindo um pouco: o OneDrive ou uma leitura em andamento seguram o arquivo por instantes."""
+    for tentativa in range(20):
+        try:
+            os.replace(temp, destino)
+            return
+        except PermissionError:
+            if tentativa == 19:
+                raise
+            time.sleep(0.1)
 
 
 # ==================== Utilidades OneDrive ====================
@@ -135,12 +181,11 @@ def norm(txt: str) -> str:
 
 
 def register_file(path: Path) -> str:
-    key = str(path.resolve())
-    if key in PATH_TO_ID:
-        return PATH_TO_ID[key]
-    fid = f"f{len(FILE_REGISTRY) + 1:04d}"
-    FILE_REGISTRY[fid] = path.resolve()
-    PATH_TO_ID[key] = fid
+    # abspath em vez de resolve(): resolve() consulta o disco a cada arquivo e deixava o índice lento
+    caminho = os.path.abspath(path)
+    # o id vem do caminho, então um link já aberto na tela continua certo depois de reiniciar o servidor
+    fid = "f" + hashlib.sha1(os.path.normcase(caminho).encode("utf-8", "surrogatepass")).hexdigest()[:16]
+    FILE_REGISTRY[fid] = Path(caminho)
     return fid
 
 
@@ -206,6 +251,8 @@ def find_best_month_file(folder: Path, ym: str, exts=(".xlsx", ".xlsm", ".xls"))
 
 
 def build_manifest(ym: str) -> dict:
+    if not re.fullmatch(r"20\d{2}-(0[1-9]|1[0-2])", ym):
+        raise ValueError("mês inválido (use AAAA-MM)")
     manifest = {
         "ok": True,
         "ym": ym,
@@ -272,10 +319,11 @@ def build_manifest(ym: str) -> dict:
     bol_dir = rt02_orig / "Boletim de Desempenho"
     if bol_dir.exists():
         n_rel = num_rel_from_ym(ym)
+        anos = (ym[:4], str(int(ym[:4]) - 1))  # o ano do mês escolhido e o anterior
         for f in sorted(bol_dir.glob("*.xlsx")):
             if f.name.startswith("~$"):
                 continue
-            if str(n_rel) in f.name or "2026" in f.name or "2025" in f.name:
+            if str(n_rel) in f.name or any(a in f.name for a in anos):
                 manifest["planilhasBol"].append(file_entry(f, {"tipo": "boletim"}))
 
     # 5. Mapas Revisados (Malha Referencial + 1 por contrato)
@@ -335,6 +383,17 @@ def _sgm_conn():
     return con
 
 
+SQL_PRATELEIRA = (
+    "SELECT * FROM prateleira ORDER BY CASE WHEN prioridade IN ('Crítica','Critica') THEN 0 "
+    "WHEN prioridade = 'Alta' THEN 1 WHEN prioridade IN ('Média','Media') THEN 2 ELSE 3 END, id ASC"
+)
+
+
+def medicao_em_aberto(m: dict) -> bool:
+    """Ainda não aprovada: rascunho, em elaboração ou pendente (ex.: "Pendente Empenho")."""
+    return norm(m.get("status")).startswith(("RASCUNHO", "PENDENTE", "EM ELABORACAO"))
+
+
 def sgm_historico() -> dict:
     con = _sgm_conn()
     if not con:
@@ -370,9 +429,9 @@ def sgm_historico() -> dict:
                 a["resultado"] = {}
             a.pop("resultado_json", None)
 
-        aprovadas = [m for m in meds if (m.get("status") or "").lower() not in ("rascunho", "pendente", "em elaboracao")]
+        aprovadas = [m for m in meds if not medicao_em_aberto(m)]
         ultima_aprov = aprovadas[-1] if aprovadas else (meds[-1] if meds else None)
-        pendente = next((m for m in reversed(meds) if m.get("numero") == 47), None)
+        pendente = next((m for m in reversed(meds) if medicao_em_aberto(m)), None)
         saldo_empenho = sum(float(e.get("saldo_disponivel") or 0) for e in empenhos)
         total_prateleira_pi = sum(float(p.get("valor_pi") or 0) for p in prateleira)
 
@@ -487,7 +546,7 @@ def sgm_prateleira_state() -> dict:
         prateleira = [
             dict(r)
             for r in cur.execute(
-                "SELECT * FROM prateleira ORDER BY CASE prioridade WHEN 'Alta' THEN 1 WHEN 'Média' THEN 2 WHEN 'Media' THEN 2 ELSE 3 END, id ASC"
+                SQL_PRATELEIRA
             ).fetchall()
         ]
         empenhos = [dict(r) for r in cur.execute("SELECT * FROM empenhos ORDER BY id DESC").fetchall()]
@@ -504,9 +563,9 @@ def sgm_prateleira_state() -> dict:
         total_utilizado = round(sum(float(e.get("valor_utilizado") or 0) for e in empenhos), 2)
         saldo_empenho = round(sum(float(e.get("saldo_disponivel") or 0) for e in empenhos), 2)
 
-        # Medição 47 pendente
-        m47 = cur.execute("SELECT valor_mes_pi, valor_acumulado_pi, valor_global_pi, saldo_pi FROM medicoes WHERE numero = 47 AND oficial = 1 LIMIT 1").fetchone()
-        m46 = cur.execute("SELECT valor_acumulado_pi, valor_global_pi, saldo_pi FROM medicoes WHERE numero = 46 AND oficial = 1 LIMIT 1").fetchone()
+        # O saldo do contrato é o da última medição aprovada
+        meds = [dict(r) for r in cur.execute("SELECT numero, status, saldo_pi FROM medicoes WHERE oficial = 1 ORDER BY numero DESC")]
+        aprovada = next((m for m in meds if not medicao_em_aberto(m)), None)
 
         return {
             "ok": True,
@@ -521,8 +580,7 @@ def sgm_prateleira_state() -> dict:
                 "total_utilizado": total_utilizado,
                 "saldo_empenho": saldo_empenho,
                 "deficit_atual_pir": round(max(0.0, total_pir - saldo_empenho), 2),
-                "med47_pi": round(float(m47["valor_mes_pi"] or 0), 2) if m47 else 448385.95,
-                "saldo_contratual_pi": round(float(m46["saldo_pi"] or 0), 2) if m46 else 10187660.27,
+                "saldo_contratual_pi": round(float(aprovada["saldo_pi"] or 0), 2) if aprovada else 0.0,
                 "fator_reajuste_padrao": 1.225,
             },
         }
@@ -540,7 +598,7 @@ def sgm_prateleira_simular(novo_empenho: float, fator_reajuste: float, ids_selec
         prateleira = [
             dict(r)
             for r in cur.execute(
-                "SELECT * FROM prateleira ORDER BY CASE prioridade WHEN 'Alta' THEN 1 WHEN 'Média' THEN 2 WHEN 'Media' THEN 2 ELSE 3 END, id ASC"
+                SQL_PRATELEIRA
             ).fetchall()
         ]
         empenhos = [dict(r) for r in cur.execute("SELECT saldo_disponivel FROM empenhos").fetchall()]
@@ -621,7 +679,7 @@ def sgm_prateleira_add(payload: dict) -> dict:
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
-                str(payload.get("competencia") or "2026-06"),
+                str(payload.get("competencia") or datetime.now().strftime("%Y-%m")),
                 str(payload.get("tipo") or "Rotina"),
                 str(payload.get("produto_codigo") or "PRODUTO"),
                 str(payload.get("bloco") or "Supervisão"),
@@ -717,9 +775,9 @@ def sgm_empenho_add(payload: dict) -> dict:
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
-                str(payload.get("numero_ne") or "2026NE000000"),
+                str(payload.get("numero_ne") or f"{datetime.now().year}NE000000"),
                 str(payload.get("data_emissao") or datetime.now().strftime("%Y-%m-%d")),
-                int(payload.get("exercicio") or 2026),
+                int(payload.get("exercicio") or datetime.now().year),
                 str(payload.get("fonte") or "DNIT/PA"),
                 emp,
                 util,
@@ -740,8 +798,26 @@ class ElaboradorHandler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(BASE_DIR), **kwargs)
 
+    # Valor de Cache-Control definido pela resposta em andamento (só as imagens guardadas usam).
+    _cache = None
+    _respondeu = False
+
+    def parse_request(self):
+        self._respondeu = False
+        if not super().parse_request():
+            return False
+        if not requisicao_local(self.headers):
+            self.send_error(403, "Acesso permitido somente por este computador")
+            return False
+        return True
+
     def end_headers(self):
-        self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
+        cache, self._cache = self._cache, None
+        if not cache:
+            # API: nunca guardar. Arquivos do sistema: o navegador guarda e só confere se mudou.
+            cache = "no-store" if getattr(self, "path", "").startswith("/api/") else "no-cache"
+        self.send_header("Cache-Control", cache)
+        self._respondeu = True
         super().end_headers()
 
     def _send_json(self, obj: dict, status: int = 200):
@@ -752,11 +828,67 @@ class ElaboradorHandler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(payload)
 
+    def _enviar_arquivo(self, caminho: Path, tipo: str, cabecalhos=()):
+        """Manda o arquivo em pedaços, sem carregar tudo na memória."""
+        with open(caminho, "rb") as f:
+            self.send_response(200)
+            self.send_header("Content-Type", tipo)
+            self.send_header("Content-Length", str(os.fstat(f.fileno()).st_size))
+            for nome, valor in cabecalhos:
+                self.send_header(nome, valor)
+            self.end_headers()
+            shutil.copyfileobj(f, self.wfile, 1024 * 1024)
+
     def _read_body(self) -> bytes:
         length = int(self.headers.get("Content-Length") or 0)
-        return self.rfile.read(length) if length > 0 else b""
+        if not 0 <= length <= LIMITE_ENVIO:
+            raise ValueError("tamanho do envio fora do limite")
+        corpo = self.rfile.read(length) if length else b""
+        if len(corpo) != length:
+            raise ValueError("envio incompleto")
+        return corpo
+
+    def _read_json(self) -> dict:
+        obj = json.loads(self._read_body().decode("utf-8") or "{}")
+        if not isinstance(obj, dict):
+            raise ValueError("esperado um objeto JSON")
+        return obj
+
+    def _atender(self, rota):
+        """Um erro em qualquer rota vira uma resposta explicando, em vez de derrubar a conexão."""
+        try:
+            rota()
+        except ConnectionError:
+            self.close_connection = True  # o navegador desistiu no meio (trocou de página, cancelou)
+        except (ValueError, TypeError) as e:
+            self._falha(400, f"Pedido inválido: {e}")
+        except Exception as e:
+            traceback.print_exc()
+            self._falha(500, str(e))
+
+    def _falha(self, status: int, mensagem: str):
+        self.close_connection = True
+        if self._respondeu:
+            return  # a resposta já tinha começado: só resta encerrar a conexão
+        self._headers_buffer = []
+        try:
+            self._send_json({"ok": False, "error": mensagem}, status)
+        except OSError:
+            pass
 
     def do_GET(self):
+        self._atender(self._get)
+
+    def do_PUT(self):
+        self._atender(self._put)
+
+    def do_POST(self):
+        self._atender(self._post)
+
+    def do_DELETE(self):
+        self._atender(self._delete)
+
+    def _get(self):
         parsed = urllib.parse.urlparse(self.path)
         qs = urllib.parse.parse_qs(parsed.query)
 
@@ -792,13 +924,13 @@ class ElaboradorHandler(http.server.SimpleHTTPRequestHandler):
             keys_only = (qs.get("keysOnly") or ["0"])[0] == "1"
             con = _rt_conn()
             try:
-                if prefix:
-                    rows = con.execute(
-                        "SELECT path, data FROM rt_docs WHERE path LIKE ? ORDER BY path ASC",
-                        (prefix + "%",),
-                    ).fetchall()
-                else:
-                    rows = con.execute("SELECT path, data FROM rt_docs ORDER BY path ASC").fetchall()
+                cols = "path" if keys_only else "path, data"
+                # "_" e "%" do prefixo valem como letras comuns
+                padrao = prefix.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+                rows = con.execute(
+                    f"SELECT {cols} FROM rt_docs WHERE path LIKE ? ESCAPE '\\' ORDER BY path ASC",
+                    (padrao,),
+                ).fetchall()
             finally:
                 con.close()
             if keys_only:
@@ -820,7 +952,7 @@ class ElaboradorHandler(http.server.SimpleHTTPRequestHandler):
             raw_id = parsed.path.split("/")[-1]
             bid = sanitize_blob_id(raw_id)
             bpath = BLOBS_DIR / bid
-            if not bid or not bpath.exists():
+            if not bid or not bpath.is_file():
                 self.send_error(404, "Blob não encontrado em disco")
                 return
             ctype = "application/octet-stream"
@@ -831,12 +963,9 @@ class ElaboradorHandler(http.server.SimpleHTTPRequestHandler):
                     ctype = row["content_type"]
             finally:
                 con.close()
-            raw = bpath.read_bytes()
-            self.send_response(200)
-            self.send_header("Content-Type", ctype)
-            self.send_header("Content-Length", str(len(raw)))
-            self.end_headers()
-            self.wfile.write(raw)
+            # Cada imagem enviada ganha um id novo, então o conteúdo de um id não muda.
+            self._cache = "private, max-age=31536000, immutable"
+            self._enviar_arquivo(bpath, ctype)
             return
 
         # ---- Ponte SGM-DNIT ----
@@ -853,32 +982,6 @@ class ElaboradorHandler(http.server.SimpleHTTPRequestHandler):
 
         if parsed.path == "/api/sgm/prateleira":
             self._send_json(sgm_prateleira_state())
-            return
-
-        # ---- Ponte SEI-DNIT Assistido ----
-        if parsed.path == "/api/sei/contratos":
-            self._send_json({"ok": True, "contratos": _CONTRATOS_SEI_MAP})
-            return
-
-        if parsed.path == "/api/sei/status":
-            if not _SEI:
-                self._send_json({"ok": False, "error": "Módulo SEI indisponível."}, 500)
-                return
-            shot = (qs.get("screenshot") or ["0"])[0] == "1"
-            try:
-                self._send_json(_SEI.call(_SEI._op_status, shot, timeout=25))
-            except Exception as e:
-                self._send_json({"ok": False, "error": str(e)}, 500)
-            return
-
-        if parsed.path == "/api/sei/arvore":
-            if not _SEI:
-                self._send_json({"ok": False, "error": "Módulo SEI indisponível."}, 500)
-                return
-            try:
-                self._send_json(_SEI.call(_SEI._op_ler_arvore_atual, timeout=40))
-            except Exception as e:
-                self._send_json({"ok": False, "error": str(e)}, 500)
             return
 
         # ---- Gerenciador de Relatórios (Estilo GitHub Activity & Matriz Completa) ----
@@ -916,24 +1019,23 @@ class ElaboradorHandler(http.server.SimpleHTTPRequestHandler):
             fid = (qs.get("id") or [""])[0]
             inline = (qs.get("inline") or ["0"])[0] == "1"
             fpath = FILE_REGISTRY.get(fid)
-            if not fpath or not fpath.exists():
+            if not fpath or not fpath.is_file():
                 self.send_error(404, "Arquivo não encontrado no registro OneDrive")
                 return
             mime, _ = mimetypes.guess_type(fpath.name)
-            raw = fpath.read_bytes()
-            self.send_response(200)
-            self.send_header("Content-Type", mime or "application/octet-stream")
-            self.send_header("Content-Length", str(len(raw)))
-            self.send_header("X-File-Name", urllib.parse.quote(fpath.name))
+            simples = unicodedata.normalize("NFKD", fpath.name).encode("ascii", "ignore").decode().replace('"', "'")
+            completo = urllib.parse.quote(fpath.name, safe="")
             disp = "inline" if inline else "attachment"
-            self.send_header("Content-Disposition", f'{disp}; filename="{urllib.parse.quote(fpath.name)}"')
-            self.end_headers()
-            self.wfile.write(raw)
+            self._enviar_arquivo(fpath, mime or "application/octet-stream", [
+                ("X-File-Name", completo),
+                # filename* leva o nome com acentos e espaços; filename é a reserva sem acentos
+                ("Content-Disposition", f"{disp}; filename=\"{simples}\"; filename*=UTF-8''{completo}"),
+            ])
             return
 
         return super().do_GET()
 
-    def do_PUT(self):
+    def _put(self):
         parsed = urllib.parse.urlparse(self.path)
         qs = urllib.parse.parse_qs(parsed.query)
         if parsed.path == "/api/storage/doc":
@@ -960,32 +1062,31 @@ class ElaboradorHandler(http.server.SimpleHTTPRequestHandler):
         if parsed.path.startswith("/api/sgm/prateleira/"):
             id_str = parsed.path.split("/")[-1]
             if id_str.isdigit():
-                body = json.loads(self._read_body().decode("utf-8") or "{}")
-                self._send_json(sgm_prateleira_update(int(id_str), body))
+                self._send_json(sgm_prateleira_update(int(id_str), self._read_json()))
                 return
         self.send_error(404)
 
-    def do_POST(self):
+    def _post(self):
         parsed = urllib.parse.urlparse(self.path)
         if parsed.path == "/api/gerenciador/open":
-            body = json.loads(self._read_body().decode("utf-8") or "{}")
-            target_p = str(body.get("path") or "").strip()
-            if not target_p:
+            pedido = str(self._read_json().get("path") or "").strip()
+            if not pedido:
                 self._send_json({"ok": False, "error": "Caminho vazio."}, 400)
                 return
-            tp = Path(os.path.expandvars(target_p))
-            if not tp.exists():
-                self._send_json({"ok": False, "error": f"Caminho não encontrado: {target_p}"}, 404)
-                return
             try:
-                os.startfile(str(tp))
-                self._send_json({"ok": True, "opened": str(tp)})
-            except Exception as e:
-                self._send_json({"ok": False, "error": str(e)}, 500)
+                alvo = caminho_para_abrir(pedido)
+            except PermissionError as e:
+                self._send_json({"ok": False, "error": str(e)}, 403)
+                return
+            except FileNotFoundError as e:
+                self._send_json({"ok": False, "error": str(e)}, 404)
+                return
+            os.startfile(alvo)
+            self._send_json({"ok": True, "opened": alvo})
             return
 
         if parsed.path == "/api/sgm/prateleira/simular":
-            body = json.loads(self._read_body().decode("utf-8") or "{}")
+            body = self._read_json()
             self._send_json(
                 sgm_prateleira_simular(
                     float(body.get("novo_empenho") or 0),
@@ -996,80 +1097,11 @@ class ElaboradorHandler(http.server.SimpleHTTPRequestHandler):
             return
 
         if parsed.path == "/api/sgm/prateleira":
-            body = json.loads(self._read_body().decode("utf-8") or "{}")
-            self._send_json(sgm_prateleira_add(body))
+            self._send_json(sgm_prateleira_add(self._read_json()))
             return
 
         if parsed.path == "/api/sgm/empenhos":
-            body = json.loads(self._read_body().decode("utf-8") or "{}")
-            self._send_json(sgm_empenho_add(body))
-            return
-
-        # ---- Ações SEI-DNIT ----
-        if parsed.path == "/api/sei/launch":
-            if not _SEI:
-                self._send_json({"ok": False, "error": "Módulo SEI indisponível."}, 500)
-                return
-            body = json.loads(self._read_body().decode("utf-8") or "{}")
-            modo = body.get("modo") or "interno"
-            try:
-                self._send_json(_SEI.call(_SEI._op_launch, modo, timeout=45))
-            except Exception as e:
-                self._send_json({"ok": False, "error": str(e)}, 500)
-            return
-
-        if parsed.path == "/api/sei/close":
-            if not _SEI:
-                self._send_json({"ok": True})
-                return
-            try:
-                self._send_json(_SEI.call(_SEI._op_close, timeout=20))
-            except Exception as e:
-                self._send_json({"ok": False, "error": str(e)}, 500)
-            return
-
-        if parsed.path == "/api/sei/processo":
-            if not _SEI:
-                self._send_json({"ok": False, "error": "Módulo SEI indisponível."}, 500)
-                return
-            body = json.loads(self._read_body().decode("utf-8") or "{}")
-            try:
-                self._send_json(
-                    _SEI.call(
-                        _SEI._op_abrir_processo,
-                        body.get("processo") or "",
-                        str(body.get("contrato_num") or ""),
-                        timeout=45,
-                    )
-                )
-            except Exception as e:
-                self._send_json({"ok": False, "error": str(e)}, 500)
-            return
-
-        if parsed.path == "/api/sei/baixar":
-            if not _SEI:
-                self._send_json({"ok": False, "error": "Módulo SEI indisponível."}, 500)
-                return
-            body = json.loads(self._read_body().decode("utf-8") or "{}")
-            try:
-                res = _SEI.call(
-                    _SEI._op_baixar_documentos,
-                    body.get("sei_ids") or [],
-                    str(body.get("contrato_num") or ""),
-                    str(body.get("ym") or "2026-06"),
-                    timeout=180,
-                )
-                # Registra cada arquivo baixado no FILE_REGISTRY para o front-end poder puxar e tratar na hora
-                for b in res.get("baixados") or []:
-                    fp = Path(b["path"])
-                    if fp.exists():
-                        fid = register_file(fp)
-                        b["file_id"] = fid
-                        b["url"] = f"/api/onedrive/file?id={fid}"
-                        b["inline_url"] = f"/api/onedrive/file?id={fid}&inline=1"
-                self._send_json(res)
-            except Exception as e:
-                self._send_json({"ok": False, "error": str(e)}, 500)
+            self._send_json(sgm_empenho_add(self._read_json()))
             return
 
         # ---- Automação ICM Web (RT-08B) ----
@@ -1077,14 +1109,16 @@ class ElaboradorHandler(http.server.SimpleHTTPRequestHandler):
             try:
                 import base64
                 import icm_8b_preencher_modelo as _PM
-                body = json.loads(self._read_body().decode("utf-8") or "{}")
+                body = self._read_json()
                 ym_filtro = body.get("ym")
                 uploads = body.get("files") or []
                 saved_paths = []
                 if uploads:
                     _PM.PRODUTO_8B_DIR.mkdir(parents=True, exist_ok=True)
                     for up in uploads:
-                        fname = re.sub(r"[^A-Za-z0-9._\- ()ªº]", "_", up.get("name") or "icm_upload.xlsx")
+                        fname = re.sub(r"[^A-Za-z0-9._\- ()ªº]", "_", up.get("name") or "icm_upload.xlsx").lstrip(". ")
+                        if os.path.splitext(fname)[1].lower() not in (".xlsx", ".xlsm", ".xls"):
+                            raise ValueError(f"Envie apenas planilhas do Excel (recebido: {fname or 'sem nome'}).")
                         raw_b = base64.b64decode(up.get("base64") or "")
                         if raw_b:
                             dest = _PM.PRODUTO_8B_DIR / fname
@@ -1104,8 +1138,13 @@ class ElaboradorHandler(http.server.SimpleHTTPRequestHandler):
                 return
             raw = self._read_body()
             ctype = self.headers.get("Content-Type") or "application/octet-stream"
-            bpath = BLOBS_DIR / bid
-            bpath.write_bytes(raw)
+            # grava num arquivo ao lado e troca de uma vez: uma queda no meio não deixa imagem pela metade
+            temp = BLOBS_DIR / f".{bid}.{threading.get_ident()}.tmp"
+            try:
+                temp.write_bytes(raw)
+                substituir_arquivo(temp, BLOBS_DIR / bid)
+            finally:
+                temp.unlink(missing_ok=True)
             now = datetime.now().isoformat()
             con = _rt_conn()
             try:
@@ -1120,7 +1159,7 @@ class ElaboradorHandler(http.server.SimpleHTTPRequestHandler):
             return
         self.send_error(404)
 
-    def do_DELETE(self):
+    def _delete(self):
         parsed = urllib.parse.urlparse(self.path)
         qs = urllib.parse.parse_qs(parsed.query)
         if parsed.path == "/api/storage/doc":
@@ -1149,6 +1188,8 @@ class ElaboradorHandler(http.server.SimpleHTTPRequestHandler):
 class ThreadedHTTPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
     daemon_threads = True
     allow_reuse_address = True
+    # O padrão é 5; a tela pede dezenas de arquivos de uma vez.
+    request_queue_size = 64
 
 
 if __name__ == "__main__":
@@ -1156,4 +1197,9 @@ if __name__ == "__main__":
     port = 8051
     print(f"Elaborador RT + Disco Local + OneDrive + SGM-DNIT rodando em http://127.0.0.1:{port}/")
     with ThreadedHTTPServer(("127.0.0.1", port), ElaboradorHandler) as httpd:
+        if _GER:
+            # Já deixa o índice do Gerenciador pronto, sem atrasar a abertura.
+            threading.Thread(
+                target=_GER.scan_gerenciador, kwargs={"register_file_fn": register_file}, daemon=True
+            ).start()
         httpd.serve_forever()

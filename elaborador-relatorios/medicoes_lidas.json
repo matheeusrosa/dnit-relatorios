@@ -1,0 +1,1106 @@
+{
+ "lidoEm": "2026-12-04T17:01:30",
+ "itens": [
+  {
+   "contrato": "061.2026",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "MP",
+   "arquivo": "04__MP___MAIO_2026___061.pdf",
+   "paginas": 35,
+   "medicao": 4,
+   "periodo": "01/05/2026 a 31/05/2026",
+   "inicioServicos": "10/02/2026",
+   "valorLiquido": 2506933.51
+  },
+  {
+   "contrato": "061.2026",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "RDO",
+   "arquivo": "04__RDO___MAIO_2026___061.pdf",
+   "paginas": 32,
+   "prazoContratualDias": 268,
+   "prazoDecorridoDias": 81,
+   "prazoAVencerDias": 187,
+   "diasRegistrados": 31
+  },
+  {
+   "contrato": "061.2026",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "RF",
+   "arquivo": "04__RF___MAIO_2026___061.pdf",
+   "paginas": 9
+  },
+  {
+   "contrato": "264.2023",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "RF",
+   "arquivo": "37__RF___MAIO_2026___264.pdf",
+   "paginas": 4
+  },
+  {
+   "contrato": "264.2023",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "MP",
+   "arquivo": "37A___MP___MAIO_2026___264.pdf",
+   "paginas": 51,
+   "medicao": 37,
+   "periodo": "01/05/2026 a 31/05/2026",
+   "inicioServicos": "10/05/2023",
+   "valorLiquido": 2069026.42
+  },
+  {
+   "contrato": "264.2023",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "RDO",
+   "arquivo": "37A___RDO___MAIO_2026___264.pdf",
+   "paginas": 32,
+   "prazoContratualDias": 1095,
+   "prazoDecorridoDias": 1088,
+   "prazoAVencerDias": 7,
+   "diasRegistrados": 31
+  },
+  {
+   "contrato": "267.2024",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "MP",
+   "arquivo": "25__MP___MAIO_2026___267.pdf",
+   "paginas": 53,
+   "medicao": 25,
+   "periodo": "01/05/2026 a 31/05/2026",
+   "inicioServicos": "01/05/2024",
+   "valorLiquido": 1804016.99
+  },
+  {
+   "contrato": "267.2024",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "RDO",
+   "arquivo": "25__RDO___MAIO_2026___267.pdf",
+   "paginas": 32,
+   "prazoContratualDias": 730,
+   "prazoDecorridoDias": 731,
+   "prazoAVencerDias": -1,
+   "diasRegistrados": 31
+  },
+  {
+   "contrato": "267.2024",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "RF",
+   "arquivo": "25A___RELATORIO_FOTOGRAFICO___MAIO_2026___267.pdf",
+   "paginas": 5
+  },
+  {
+   "contrato": "267.2024",
+   "ano": 2026,
+   "mes": 6,
+   "tipo": "MP",
+   "arquivo": "26A___MP___JUN___267.pdf",
+   "paginas": 43,
+   "medicao": 26,
+   "periodo": "01/06/2026 a 30/06/2026",
+   "inicioServicos": "01/05/2024",
+   "valorLiquido": 2071828.31
+  },
+  {
+   "contrato": "267.2024",
+   "ano": 2026,
+   "mes": 6,
+   "tipo": "RDO",
+   "arquivo": "26A___RDO___JUN___267.pdf",
+   "paginas": 31,
+   "prazoContratualDias": 910,
+   "prazoDecorridoDias": 762,
+   "prazoAVencerDias": 148,
+   "diasRegistrados": 30
+  },
+  {
+   "contrato": "267.2024",
+   "ano": 2026,
+   "mes": 7,
+   "tipo": "MP",
+   "arquivo": "27A___MP___JUL___267.pdf",
+   "paginas": 33,
+   "medicao": 27,
+   "periodo": "01/07/2026 a 31/07/2026",
+   "inicioServicos": "01/05/2024",
+   "valorLiquido": 1226703.48
+  },
+  {
+   "contrato": "267.2024",
+   "ano": 2026,
+   "mes": 7,
+   "tipo": "RDO",
+   "arquivo": "27A___RDO___JUL___267.pdf",
+   "paginas": 32,
+   "prazoContratualDias": 910,
+   "prazoDecorridoDias": 792,
+   "prazoAVencerDias": 118,
+   "diasRegistrados": 31
+  },
+  {
+   "contrato": "267.2024",
+   "ano": 2026,
+   "mes": 8,
+   "tipo": "MP",
+   "arquivo": "28A___MP___AGO___267.pdf",
+   "paginas": 34,
+   "medicao": 28,
+   "periodo": "01/08/2026 a 31/08/2026",
+   "inicioServicos": "01/05/2024",
+   "valorLiquido": 549754.68
+  },
+  {
+   "contrato": "267.2024",
+   "ano": 2026,
+   "mes": 8,
+   "tipo": "RDO",
+   "arquivo": "28A___RDO___AGO___267.pdf",
+   "paginas": 32,
+   "prazoContratualDias": 910,
+   "prazoDecorridoDias": 823,
+   "prazoAVencerDias": 87,
+   "diasRegistrados": 31
+  },
+  {
+   "contrato": "310.2023",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "MP",
+   "arquivo": "36A___MP___MAIO_2026___310.pdf",
+   "paginas": 52,
+   "medicao": 36,
+   "periodo": "01/05/2026 a 31/05/2026",
+   "inicioServicos": "06/06/2023",
+   "valorLiquido": 1970602.95
+  },
+  {
+   "contrato": "310.2023",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "RDO",
+   "arquivo": "36A___RDO___MAIO_2026___310.pdf",
+   "paginas": 32,
+   "prazoContratualDias": 1094,
+   "prazoDecorridoDias": 1061,
+   "prazoAVencerDias": 33,
+   "diasRegistrados": 31
+  },
+  {
+   "contrato": "310.2023",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "RF",
+   "arquivo": "36A___RF___MAIO_2026___310.pdf",
+   "paginas": 6
+  },
+  {
+   "contrato": "310.2023",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "RF",
+   "arquivo": "Anexo_RETIFICACAO___36A___RELATORIO_FOTOGRAFICO___MAIO_2026___310__REV__1_.pdf",
+   "paginas": 4
+  },
+  {
+   "contrato": "314.2026",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "RDO",
+   "arquivo": "01__MP___MAIO_2026___314___REV__1_.pdf",
+   "paginas": 8,
+   "prazoContratualDias": 264,
+   "prazoDecorridoDias": 1,
+   "prazoAVencerDias": 263,
+   "diasRegistrados": 7
+  },
+  {
+   "contrato": "314.2026",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "MP",
+   "arquivo": "01A___MP___MAIO_2026___314.pdf",
+   "paginas": 46,
+   "medicao": 1,
+   "periodo": "25/05/2026 a 31/05/2026",
+   "inicioServicos": "25/05/2026",
+   "valorLiquido": 3902916.84
+  },
+  {
+   "contrato": "314.2026",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "RF",
+   "arquivo": "01A___RELATORIO_FOTOGRAFICO___MAIO_2026___314.pdf",
+   "paginas": 4
+  },
+  {
+   "contrato": "314.2026",
+   "ano": 2026,
+   "mes": 6,
+   "tipo": "RDO",
+   "arquivo": "02__RDO___JUNHO_2026___314__1_.pdf",
+   "paginas": 31,
+   "prazoContratualDias": 264,
+   "prazoDecorridoDias": 8,
+   "prazoAVencerDias": 256,
+   "diasRegistrados": 30
+  },
+  {
+   "contrato": "314.2026",
+   "ano": 2026,
+   "mes": 6,
+   "tipo": "MP",
+   "arquivo": "02A___MP___JUNHO_2026___314.pdf",
+   "paginas": 46,
+   "medicao": 2,
+   "periodo": "01/06/2026 a 30/06/2026",
+   "inicioServicos": "01/06/2026",
+   "valorLiquido": 4410591.51
+  },
+  {
+   "contrato": "314.2026",
+   "ano": 2026,
+   "mes": 6,
+   "tipo": "RF",
+   "arquivo": "02A___RF___JUNHO_2026___314.pdf",
+   "paginas": 5
+  },
+  {
+   "contrato": "315.2026",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "RF",
+   "arquivo": "Anexo_01__RELATORIO_FOTOGRAFICO___315.pdf",
+   "paginas": 12
+  },
+  {
+   "contrato": "315.2026",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "MP",
+   "arquivo": "Anexo_01A___MP___MAIO_2026___CT_315_GONCALVES.pdf",
+   "paginas": 34,
+   "medicao": 1,
+   "periodo": "25/05/2026 a 31/05/2026",
+   "inicioServicos": "25/05/2026",
+   "valorLiquido": 4246993.39
+  },
+  {
+   "contrato": "315.2026",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "RDO",
+   "arquivo": "DIARIO_DE_OBRA_PONTO_1_2_4_5_MAIO_DIA_25_31_ass.pdf",
+   "paginas": 7,
+   "prazoContratualDias": null,
+   "prazoDecorridoDias": null,
+   "prazoAVencerDias": null,
+   "diasRegistrados": 7
+  },
+  {
+   "contrato": "315.2026",
+   "ano": 2026,
+   "mes": 6,
+   "tipo": "MP",
+   "arquivo": "02__MP____JUNHO_2026_REV002_ASS.pdf",
+   "paginas": 33,
+   "medicao": 2,
+   "periodo": "01/06/2026 a 30/06/2026",
+   "inicioServicos": "25/05/2026",
+   "valorLiquido": 4047396.03
+  },
+  {
+   "contrato": "315.2026",
+   "ano": 2026,
+   "mes": 6,
+   "tipo": "RF",
+   "arquivo": "Anexo_02__RELATORIO_FOTOGRAFICO___CT_315_GONCALVES.pdf",
+   "paginas": 20
+  },
+  {
+   "contrato": "315.2026",
+   "ano": 2026,
+   "mes": 6,
+   "tipo": "RDO",
+   "arquivo": "Anexo_02A___RDO___JUNHO_2026___CT_315_GONCALVES.pdf",
+   "paginas": 57,
+   "prazoContratualDias": null,
+   "prazoDecorridoDias": null,
+   "prazoAVencerDias": null,
+   "diasRegistrados": 30
+  },
+  {
+   "contrato": "315.2026",
+   "ano": 2026,
+   "mes": 7,
+   "tipo": "MP",
+   "arquivo": "03_MP_REF_JULHO_2026_0200315_2026_ASS.pdf",
+   "paginas": 30,
+   "medicao": 3,
+   "periodo": "01/07/2026 a 31/07/2026",
+   "inicioServicos": "25/05/2026",
+   "valorLiquido": 8294719.89
+  },
+  {
+   "contrato": "315.2026",
+   "ano": 2026,
+   "mes": 7,
+   "tipo": "RDO",
+   "arquivo": "03_RDO_REF_JULHO_2026_CT_315_ASS.pdf",
+   "paginas": 59,
+   "prazoContratualDias": null,
+   "prazoDecorridoDias": null,
+   "prazoAVencerDias": null,
+   "diasRegistrados": 31
+  },
+  {
+   "contrato": "315.2026",
+   "ano": 2026,
+   "mes": 7,
+   "tipo": "RF",
+   "arquivo": "03A___RF___JULHO_2026___CT_315_ass.pdf",
+   "paginas": 25
+  },
+  {
+   "contrato": "315.2026",
+   "ano": 2026,
+   "mes": 8,
+   "tipo": "RDO",
+   "arquivo": "04__RDO___AGOSTO_2026___CT_02000315_2026REV__ass.pdf",
+   "paginas": 54,
+   "prazoContratualDias": null,
+   "prazoDecorridoDias": null,
+   "prazoAVencerDias": null,
+   "diasRegistrados": 31
+  },
+  {
+   "contrato": "315.2026",
+   "ano": 2026,
+   "mes": 8,
+   "tipo": "RF",
+   "arquivo": "04__RF___AGOSTO_2026___CT_02000315_2026_ASS.pdf",
+   "paginas": 35
+  },
+  {
+   "contrato": "315.2026",
+   "ano": 2026,
+   "mes": 8,
+   "tipo": "MP",
+   "arquivo": "04A___MP___AGOSTO_2026___CT_02000315_2026_ASS.pdf",
+   "paginas": 45,
+   "medicao": 4,
+   "periodo": "01/08/2026 a 31/08/2026",
+   "inicioServicos": "25/05/2026",
+   "valorLiquido": 6572775.97
+  },
+  {
+   "contrato": "385.2024",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "MP",
+   "arquivo": "23__MP___MAIO_2026___385___REV_0__1_.pdf",
+   "paginas": 18,
+   "medicao": 23,
+   "periodo": "01/05/2026 a 31/05/2026",
+   "inicioServicos": "01/07/2024",
+   "valorLiquido": null
+  },
+  {
+   "contrato": "385.2024",
+   "ano": 2026,
+   "mes": 6,
+   "tipo": "MP",
+   "arquivo": "24A___MP___JUNHO_2026___385___REV_0.pdf",
+   "paginas": 18,
+   "medicao": 24,
+   "periodo": "01/06/2026 a 30/06/2026",
+   "inicioServicos": "01/07/2024",
+   "valorLiquido": null
+  },
+  {
+   "contrato": "385.2024",
+   "ano": 2026,
+   "mes": 7,
+   "tipo": "MP",
+   "arquivo": "25A___MP___JULHO_2026___385___REV_0.pdf",
+   "paginas": 18,
+   "medicao": 25,
+   "periodo": "01/07/2026 a 31/07/2026",
+   "inicioServicos": "01/07/2024",
+   "valorLiquido": null
+  },
+  {
+   "contrato": "385.2024",
+   "ano": 2026,
+   "mes": 8,
+   "tipo": "MP",
+   "arquivo": "26A___MP___AGOSTO_2026___385___REV_0.pdf",
+   "paginas": 18,
+   "medicao": 26,
+   "periodo": "01/08/2026 a 31/08/2026",
+   "inicioServicos": "01/07/2024",
+   "valorLiquido": null
+  },
+  {
+   "contrato": "419.2023",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "RF",
+   "arquivo": "2._34A___RELATORIO_FOTOGRAFICO___CT_419___MAIO_2026_PDF.pdf",
+   "paginas": 5
+  },
+  {
+   "contrato": "419.2023",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "RDO",
+   "arquivo": "3._34A___DIARIO_DE_OBRA___CT_419___MAIO_2026_BR_230_PDF.pdf",
+   "paginas": 62,
+   "prazoContratualDias": null,
+   "prazoDecorridoDias": null,
+   "prazoAVencerDias": null,
+   "diasRegistrados": 31
+  },
+  {
+   "contrato": "419.2023",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "MP",
+   "arquivo": "34A___BM___MAIO.pdf",
+   "paginas": 31,
+   "medicao": 34,
+   "periodo": "01/05/2026 a 31/05/2026",
+   "inicioServicos": "01/08/2023",
+   "valorLiquido": 1059363.46
+  },
+  {
+   "contrato": "419.2023",
+   "ano": 2026,
+   "mes": 6,
+   "tipo": "MP",
+   "arquivo": "1._35_A__BM___JUNHO__1___1_.pdf",
+   "paginas": 44,
+   "medicao": 35,
+   "periodo": "01/06/2026 a 30/06/2026",
+   "inicioServicos": "01/08/2023",
+   "valorLiquido": 2389526.08
+  },
+  {
+   "contrato": "419.2023",
+   "ano": 2026,
+   "mes": 6,
+   "tipo": "RF",
+   "arquivo": "2._35__RELATORIO_FOTOGRAFICO___CT_419___JUNHO_2026.pdf",
+   "paginas": 8
+  },
+  {
+   "contrato": "419.2023",
+   "ano": 2026,
+   "mes": 6,
+   "tipo": "RDO",
+   "arquivo": "Anexo_35A___DIARIO_DE_OBRAS___JUNHO_2026.pdf",
+   "paginas": 60,
+   "prazoContratualDias": null,
+   "prazoDecorridoDias": null,
+   "prazoAVencerDias": null,
+   "diasRegistrados": 30
+  },
+  {
+   "contrato": "424.2024",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "MP",
+   "arquivo": "Anexo_23A___MP___MAIO_2026___CT_424___2024_PLENNUS.pdf",
+   "paginas": 25,
+   "medicao": 23,
+   "periodo": "01/05/2026 a 31/05/2026",
+   "inicioServicos": "01/05/2026",
+   "valorLiquido": 666735.75
+  },
+  {
+   "contrato": "424.2024",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "RDO",
+   "arquivo": "Anexo_23A___RDO___MAIO_2026___CT_424___2024_PLENNUS.pdf",
+   "paginas": 64,
+   "prazoContratualDias": null,
+   "prazoDecorridoDias": null,
+   "prazoAVencerDias": 424,
+   "diasRegistrados": 0
+  },
+  {
+   "contrato": "437.2021",
+   "ano": 2026,
+   "mes": 4,
+   "tipo": "MP",
+   "arquivo": "Anexo_56A___MP___ABRIL_2026___437.pdf",
+   "paginas": 26,
+   "medicao": 56,
+   "periodo": "01/04/2026 a 30/04/2026",
+   "inicioServicos": "01/09/2021",
+   "valorLiquido": 1159207.94
+  },
+  {
+   "contrato": "437.2021",
+   "ano": 2026,
+   "mes": 4,
+   "tipo": "RDO",
+   "arquivo": "Anexo_56A___RDO___ABRIL_2026___437.pdf",
+   "paginas": 31,
+   "prazoContratualDias": 1824,
+   "prazoDecorridoDias": 1674,
+   "prazoAVencerDias": 150,
+   "diasRegistrados": 30
+  },
+  {
+   "contrato": "437.2021",
+   "ano": 2026,
+   "mes": 4,
+   "tipo": "RF",
+   "arquivo": "Anexo_56A___RELATORIO_FOTOGRAFICO___ABRIL_2026.pdf",
+   "paginas": 4
+  },
+  {
+   "contrato": "437.2021",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "MP",
+   "arquivo": "57A___MP___MAIO_2026___437.pdf",
+   "paginas": 23,
+   "medicao": 57,
+   "periodo": "01/05/2026 a 31/05/2026",
+   "inicioServicos": "01/09/2021",
+   "valorLiquido": 650556.86
+  },
+  {
+   "contrato": "437.2021",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "RDO",
+   "arquivo": "57A___RDO___MAIO_2026___437.pdf",
+   "paginas": 32,
+   "prazoContratualDias": 1824,
+   "prazoDecorridoDias": 1704,
+   "prazoAVencerDias": 120,
+   "diasRegistrados": 31
+  },
+  {
+   "contrato": "437.2021",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "RF",
+   "arquivo": "57A___RF___MAIO_2026___437.pdf",
+   "paginas": 2
+  },
+  {
+   "contrato": "438.2021",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "MP",
+   "arquivo": "57A___MP___MAIO_2026___438.pdf",
+   "paginas": 20,
+   "medicao": 57,
+   "periodo": "01/05/2026 a 31/05/2026",
+   "inicioServicos": "01/09/2021",
+   "valorLiquido": 660066.03
+  },
+  {
+   "contrato": "438.2021",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "RDO",
+   "arquivo": "57A___RDO___MAIO_2026___438.pdf",
+   "paginas": 32,
+   "prazoContratualDias": 1824,
+   "prazoDecorridoDias": 1704,
+   "prazoAVencerDias": 120,
+   "diasRegistrados": 31
+  },
+  {
+   "contrato": "438.2021",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "RF",
+   "arquivo": "57A___RF___MAIO_2026___438.pdf",
+   "paginas": 2
+  },
+  {
+   "contrato": "558.2025",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "RDO",
+   "arquivo": "Anexo_08A___RDO___MAIO_2026___CT_558_ETHOS.pdf",
+   "paginas": 63,
+   "prazoContratualDias": 46397,
+   "prazoDecorridoDias": 980,
+   "prazoAVencerDias": 254,
+   "diasRegistrados": 31
+  },
+  {
+   "contrato": "558.2025",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "RF",
+   "arquivo": "Anexo_08A___RELATORIO_FOTOGRAFICO___MAIO_2026___558.pdf",
+   "paginas": 13
+  },
+  {
+   "contrato": "558.2025",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "MP",
+   "arquivo": "rel_resumo_medicoes_85.pdf",
+   "paginas": 3,
+   "medicao": 8,
+   "periodo": "01/05/2026 a 31/05/2026",
+   "inicioServicos": null,
+   "valorLiquido": null
+  },
+  {
+   "contrato": "665.2024",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "MP",
+   "arquivo": "20A___MP___MAIO_2026___665.pdf",
+   "paginas": 33,
+   "medicao": 20,
+   "periodo": "01/05/2026 a 31/05/2026",
+   "inicioServicos": "09/10/2024",
+   "valorLiquido": 908553.72
+  },
+  {
+   "contrato": "665.2024",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "RDO",
+   "arquivo": "20A___RDO___MAIO_2026___665.pdf",
+   "paginas": 32,
+   "prazoContratualDias": 1095,
+   "prazoDecorridoDias": 570,
+   "prazoAVencerDias": 525,
+   "diasRegistrados": 31
+  },
+  {
+   "contrato": "665.2024",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "RF",
+   "arquivo": "20A___RF___MAIO_2026___665.pdf",
+   "paginas": 4
+  },
+  {
+   "contrato": "709.2021",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "RDO",
+   "arquivo": "Anexo_54A___DIARIO___MAIO_2026___CT_709_SINALISA.pdf",
+   "paginas": 32,
+   "prazoContratualDias": 1826,
+   "prazoDecorridoDias": 1603,
+   "prazoAVencerDias": 223,
+   "diasRegistrados": 31
+  },
+  {
+   "contrato": "709.2021",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "MP",
+   "arquivo": "Anexo_54A___MP___MAIO_2026___CT_709_SINALISA.pdf",
+   "paginas": 24,
+   "medicao": 54,
+   "periodo": "01/05/2026 a 31/05/2026",
+   "inicioServicos": "11/12/2021",
+   "valorLiquido": 1588073.52
+  },
+  {
+   "contrato": "709.2021",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "RF",
+   "arquivo": "Anexo_54A___RELATORIO_FOTOGRAFICO___MAIO_2026.pdf",
+   "paginas": 4
+  },
+  {
+   "contrato": "709.2021",
+   "ano": 2026,
+   "mes": 6,
+   "tipo": "RDO",
+   "arquivo": "Anexo_55__DIARIO___JUNHO_2026___CT_709_SINALISA.pdf",
+   "paginas": 31,
+   "prazoContratualDias": 1826,
+   "prazoDecorridoDias": 1634,
+   "prazoAVencerDias": 192,
+   "diasRegistrados": 30
+  },
+  {
+   "contrato": "709.2021",
+   "ano": 2026,
+   "mes": 6,
+   "tipo": "MP",
+   "arquivo": "Anexo_55__MP___JUNHO_2026___CT_709_SINALISA.pdf",
+   "paginas": 29,
+   "medicao": 55,
+   "periodo": "01/06/2026 a 30/06/2026",
+   "inicioServicos": "11/12/2021",
+   "valorLiquido": 963061.12
+  },
+  {
+   "contrato": "709.2021",
+   "ano": 2026,
+   "mes": 6,
+   "tipo": "RF",
+   "arquivo": "Anexo_55__RELATORIO_FOTOGRAFICO___JUNHO_2026.pdf",
+   "paginas": 7
+  },
+  {
+   "contrato": "709.2021",
+   "ano": 2026,
+   "mes": 7,
+   "tipo": "RF",
+   "arquivo": "56__RELATORIO_FOTOGRAFICO___JULHO_2026.pdf",
+   "paginas": 9
+  },
+  {
+   "contrato": "709.2021",
+   "ano": 2026,
+   "mes": 7,
+   "tipo": "MP",
+   "arquivo": "56A___MP___JULHO_2026___709.pdf",
+   "paginas": 32,
+   "medicao": 56,
+   "periodo": "01/07/2026 a 31/07/2026",
+   "inicioServicos": "11/12/2021",
+   "valorLiquido": 1043954.72
+  },
+  {
+   "contrato": "709.2021",
+   "ano": 2026,
+   "mes": 7,
+   "tipo": "RDO",
+   "arquivo": "56A___RDO___BR_230___709___JUL_26.pdf",
+   "paginas": 32,
+   "prazoContratualDias": 1826,
+   "prazoDecorridoDias": 1664,
+   "prazoAVencerDias": 162,
+   "diasRegistrados": 31
+  },
+  {
+   "contrato": "709.2021",
+   "ano": 2026,
+   "mes": 8,
+   "tipo": "MP",
+   "arquivo": "57__MP___AGOSTO_2026___709.pdf",
+   "paginas": 30,
+   "medicao": 57,
+   "periodo": "01/08/2026 a 31/08/2026",
+   "inicioServicos": "11/12/2021",
+   "valorLiquido": 636022.11
+  },
+  {
+   "contrato": "709.2021",
+   "ano": 2026,
+   "mes": 8,
+   "tipo": "RDO",
+   "arquivo": "57__RDO___BR_230___709___AGO_26.pdf",
+   "paginas": 32,
+   "prazoContratualDias": 1826,
+   "prazoDecorridoDias": 1695,
+   "prazoAVencerDias": 131,
+   "diasRegistrados": 31
+  },
+  {
+   "contrato": "709.2021",
+   "ano": 2026,
+   "mes": 8,
+   "tipo": "RF",
+   "arquivo": "57__RELATORIO_FOTOGRAFICO___AGOSTO_2026.pdf",
+   "paginas": 9
+  },
+  {
+   "contrato": "709.2021",
+   "ano": 2026,
+   "mes": 9,
+   "tipo": "RDO",
+   "arquivo": "58__DIARIO___SETEMBRO_2026___CT_709_SINALISA.pdf",
+   "paginas": 31,
+   "prazoContratualDias": 1826,
+   "prazoDecorridoDias": 1726,
+   "prazoAVencerDias": 100,
+   "diasRegistrados": 30
+  },
+  {
+   "contrato": "709.2021",
+   "ano": 2026,
+   "mes": 9,
+   "tipo": "MP",
+   "arquivo": "58A___MP___SETEMBRO_2026___CT_709_SINALISA.pdf",
+   "paginas": 28,
+   "medicao": 58,
+   "periodo": "01/09/2026 a 30/09/2026",
+   "inicioServicos": "11/12/2021",
+   "valorLiquido": 314977.27
+  },
+  {
+   "contrato": "709.2021",
+   "ano": 2026,
+   "mes": 9,
+   "tipo": "RF",
+   "arquivo": "58A___RELATORIO_FOTOGRAFICO___SETEMBRO_2026.pdf",
+   "paginas": 4
+  },
+  {
+   "contrato": "731.2022",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "MP",
+   "arquivo": "41A___MP___MAIO_2026___731.pdf",
+   "paginas": 32,
+   "medicao": 41,
+   "periodo": "01/05/2026 a 31/05/2026",
+   "inicioServicos": "02/01/2023",
+   "valorLiquido": 1986558.62
+  },
+  {
+   "contrato": "731.2022",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "RDO",
+   "arquivo": "41A___RDO___MAIO_2026___731.pdf",
+   "paginas": 32,
+   "prazoContratualDias": 1460,
+   "prazoDecorridoDias": 1216,
+   "prazoAVencerDias": 244,
+   "diasRegistrados": 31
+  },
+  {
+   "contrato": "731.2022",
+   "ano": 2026,
+   "mes": 5,
+   "tipo": "RF",
+   "arquivo": "41A___RF___MAIO_2026___731.pdf",
+   "paginas": 4
+  }
+ ],
+ "pluviometriaECurvaS": {
+  "061|2026-05": {
+   "curvaS": true,
+   "curvaSArquivo": "04__MP___MAIO_2026___061.pdf",
+   "diasNoQuadro": 31,
+   "celulasEmBranco": 0,
+   "diasComChuva": 7
+  },
+  "264|2026-05": {
+   "curvaS": true,
+   "curvaSArquivo": "37A___MP___MAIO_2026___264.pdf",
+   "diasNoQuadro": 31,
+   "celulasEmBranco": 0,
+   "diasComChuva": 5
+  },
+  "267|2026-05": {
+   "curvaS": true,
+   "curvaSArquivo": "25__MP___MAIO_2026___267.pdf",
+   "diasNoQuadro": 31,
+   "celulasEmBranco": 0,
+   "diasComChuva": 5
+  },
+  "267|2026-06": {
+   "curvaS": true,
+   "curvaSArquivo": "26A___MP___JUN___267.pdf",
+   "diasNoQuadro": 30,
+   "celulasEmBranco": 0,
+   "diasComChuva": 0
+  },
+  "267|2026-07": {
+   "curvaS": true,
+   "curvaSArquivo": "27A___MP___JUL___267.pdf",
+   "diasNoQuadro": 31,
+   "celulasEmBranco": 0,
+   "diasComChuva": 0
+  },
+  "267|2026-08": {
+   "curvaS": true,
+   "curvaSArquivo": "28A___MP___AGO___267.pdf",
+   "diasNoQuadro": 31,
+   "celulasEmBranco": 0,
+   "diasComChuva": 0
+  },
+  "310|2026-05": {
+   "curvaS": true,
+   "curvaSArquivo": "36A___MP___MAIO_2026___310.pdf",
+   "diasNoQuadro": 31,
+   "celulasEmBranco": 0,
+   "diasComChuva": 5
+  },
+  "314|2026-05": {
+   "curvaS": true,
+   "curvaSArquivo": "01A___MP___MAIO_2026___314.pdf"
+  },
+  "314|2026-06": {
+   "curvaS": true,
+   "curvaSArquivo": "02A___MP___JUNHO_2026___314.pdf",
+   "diasNoQuadro": 30,
+   "celulasEmBranco": 0,
+   "diasComChuva": 4
+  },
+  "315|2026-05": {
+   "curvaS": true,
+   "curvaSArquivo": "Anexo_01A___MP___MAIO_2026___CT_315_GONCALVES.pdf",
+   "diasNoQuadro": 31,
+   "celulasEmBranco": 72,
+   "diasComChuva": 0
+  },
+  "315|2026-06": {
+   "curvaS": true,
+   "curvaSArquivo": "02__MP____JUNHO_2026_REV002_ASS.pdf",
+   "diasNoQuadro": 31,
+   "celulasEmBranco": 3,
+   "diasComChuva": 2
+  },
+  "315|2026-07": {
+   "curvaS": true,
+   "curvaSArquivo": "03_MP_REF_JULHO_2026_0200315_2026_ASS.pdf",
+   "diasNoQuadro": 31,
+   "celulasEmBranco": 0,
+   "diasComChuva": 0
+  },
+  "315|2026-08": {
+   "curvaS": true,
+   "curvaSArquivo": "04A___MP___AGOSTO_2026___CT_02000315_2026_ASS.pdf",
+   "diasNoQuadro": 31,
+   "celulasEmBranco": 0,
+   "diasComChuva": 0
+  },
+  "385|2026-05": {
+   "curvaS": true,
+   "curvaSArquivo": "23__MP___MAIO_2026___385___REV_0__1_.pdf",
+   "diasNoQuadro": 31,
+   "celulasEmBranco": 0,
+   "diasComChuva": 7
+  },
+  "385|2026-06": {
+   "curvaS": true,
+   "curvaSArquivo": "24A___MP___JUNHO_2026___385___REV_0.pdf",
+   "diasNoQuadro": 30,
+   "celulasEmBranco": 0,
+   "diasComChuva": 1
+  },
+  "385|2026-07": {
+   "curvaS": true,
+   "curvaSArquivo": "25A___MP___JULHO_2026___385___REV_0.pdf",
+   "diasNoQuadro": 31,
+   "celulasEmBranco": 0,
+   "diasComChuva": 0
+  },
+  "385|2026-08": {
+   "curvaS": true,
+   "curvaSArquivo": "26A___MP___AGOSTO_2026___385___REV_0.pdf",
+   "diasNoQuadro": 31,
+   "celulasEmBranco": 0,
+   "diasComChuva": 0
+  },
+  "419|2026-05": {
+   "curvaS": true,
+   "curvaSArquivo": "34A___BM___MAIO.pdf",
+   "diasNoQuadro": 31,
+   "celulasEmBranco": 0,
+   "diasComChuva": 3
+  },
+  "419|2026-06": {
+   "curvaS": true,
+   "curvaSArquivo": "1._35_A__BM___JUNHO__1___1_.pdf",
+   "diasNoQuadro": 30,
+   "celulasEmBranco": 0,
+   "diasComChuva": 3
+  },
+  "424|2026-05": {
+   "curvaS": true,
+   "curvaSArquivo": "Anexo_23A___MP___MAIO_2026___CT_424___2024_PLENNUS.pdf"
+  },
+  "437|2026-04": {
+   "curvaS": true,
+   "curvaSArquivo": "Anexo_56A___MP___ABRIL_2026___437.pdf",
+   "diasNoQuadro": 30,
+   "celulasEmBranco": 0,
+   "diasComChuva": 9
+  },
+  "437|2026-05": {
+   "curvaS": true,
+   "curvaSArquivo": "57A___MP___MAIO_2026___437.pdf",
+   "diasNoQuadro": 31,
+   "celulasEmBranco": 0,
+   "diasComChuva": 5
+  },
+  "438|2026-05": {
+   "curvaS": true,
+   "curvaSArquivo": "57A___MP___MAIO_2026___438.pdf",
+   "diasNoQuadro": 31,
+   "celulasEmBranco": 0,
+   "diasComChuva": 5
+  },
+  "665|2026-05": {
+   "curvaS": true,
+   "curvaSArquivo": "20A___MP___MAIO_2026___665.pdf",
+   "diasNoQuadro": 31,
+   "celulasEmBranco": 0,
+   "diasComChuva": 5
+  },
+  "709|2026-05": {
+   "curvaS": true,
+   "curvaSArquivo": "Anexo_54A___MP___MAIO_2026___CT_709_SINALISA.pdf",
+   "diasNoQuadro": 31,
+   "celulasEmBranco": 0,
+   "diasComChuva": 3
+  },
+  "709|2026-06": {
+   "curvaS": true,
+   "curvaSArquivo": "Anexo_55__MP___JUNHO_2026___CT_709_SINALISA.pdf",
+   "diasNoQuadro": 30,
+   "celulasEmBranco": 0,
+   "diasComChuva": 1
+  },
+  "709|2026-07": {
+   "curvaS": true,
+   "curvaSArquivo": "56A___MP___JULHO_2026___709.pdf",
+   "diasNoQuadro": 31,
+   "celulasEmBranco": 0,
+   "diasComChuva": 0
+  },
+  "709|2026-08": {
+   "curvaS": true,
+   "curvaSArquivo": "57__MP___AGOSTO_2026___709.pdf",
+   "diasNoQuadro": 31,
+   "celulasEmBranco": 0,
+   "diasComChuva": 0
+  },
+  "709|2026-09": {
+   "curvaS": true,
+   "curvaSArquivo": "58A___MP___SETEMBRO_2026___CT_709_SINALISA.pdf",
+   "diasNoQuadro": 30,
+   "celulasEmBranco": 0,
+   "diasComChuva": 0
+  },
+  "731|2026-05": {
+   "curvaS": true,
+   "curvaSArquivo": "41A___MP___MAIO_2026___731.pdf",
+   "diasNoQuadro": 31,
+   "celulasEmBranco": 0,
+   "diasComChuva": 5
+  }
+ },
+ "observacoes": [
+  "valorLiquido nulo no 385 (medição consolidada, sem total por extenso) e no 558 (só o resumo de índices da 8ª medição): conferir no PDF.",
+  "314 e 424 de maio: curva S lida, mas sem quadro de pluviômetro (314 começou em 25/05; 424 é PROARTE).",
+  "315 de maio: quadro com 72 células em branco, pois o contrato só começou em 25/05. 315 de junho: quadro com 31 colunas em mês de 30 dias.",
+  "385 de julho: o leitor trouxe 30 dias; o dia 31 (B nas três linhas) foi acrescentado à mão no sistema.",
+  "Importado no sistema em 04/12/2026 pela tela 'Importar medição': curva S (figura) e pluviômetro (tabela) de abril a setembro/2026, gravados em financeiro/AAAA-MM."
+ ]
+}

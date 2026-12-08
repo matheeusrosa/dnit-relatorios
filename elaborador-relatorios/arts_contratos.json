@@ -1,0 +1,769 @@
+{
+ "geradoEm": "2026-11-30",
+ "total": 16,
+ "arts": [
+  {
+   "arquivo": "ART_BRUNO_MARQUES_393.pdf",
+   "numero": "PA20220872407",
+   "tipo": "Obra / serviço",
+   "forma": "Inicial",
+   "vinculo": "Co-responsável à PA20220805672",
+   "responsavel": {
+    "nome": "BRUNO CAVALCANTE MARQUES",
+    "titulo": "ENGENHEIRO CIVIL",
+    "registro": "1517352533PA",
+    "rnp": "1517352533"
+   },
+   "empresa": "",
+   "contratoNaArt": "02 00393/2022",
+   "celebradoEm": "2022-08-10",
+   "valorContrato": 18528939.8,
+   "inicio": "2022-08-15",
+   "previsaoTermino": "2025-11-12",
+   "registradaEm": "2022-12-26",
+   "taxa": 88.78,
+   "atividades": [
+    {
+     "atividade": "Supervisão",
+     "item": "TERRAPLENAGEM",
+     "quantidade": 691.8,
+     "unidade": "km"
+    },
+    {
+     "atividade": "Supervisão",
+     "item": "PAVIMENTAÇÃO ASFALTICA",
+     "quantidade": 691.8,
+     "unidade": "km"
+    },
+    {
+     "atividade": "Supervisão",
+     "item": "PONTES, VIADUTOS OU ELEVADOS DE CONCRETO",
+     "quantidade": 691.8,
+     "unidade": "km"
+    },
+    {
+     "atividade": "Supervisão",
+     "item": "ESTUDO DE IMPACTO AMBIENTAL",
+     "quantidade": 691.8,
+     "unidade": "km"
+    },
+    {
+     "atividade": "Supervisão",
+     "item": "ESTRADAS",
+     "quantidade": 691.8,
+     "unidade": "km"
+    },
+    {
+     "atividade": "Supervisão",
+     "item": "BUEIROS",
+     "quantidade": 691.8,
+     "unidade": "km"
+    },
+    {
+     "atividade": "Supervisão",
+     "item": "RODOVIA",
+     "quantidade": 691.8,
+     "unidade": "km"
+    },
+    {
+     "atividade": "Supervisão",
+     "item": "SERVIÇOS AFINS E CORRELATOS EM TRANSPORTES",
+     "quantidade": 691.8,
+     "unidade": "km"
+    },
+    {
+     "atividade": "Supervisão",
+     "item": "SINALIZAÇÃO",
+     "quantidade": 691.8,
+     "unidade": "km"
+    },
+    {
+     "atividade": "Projeto",
+     "item": "TERRAPLENAGEM",
+     "quantidade": 691.8,
+     "unidade": "km"
+    },
+    {
+     "atividade": "Projeto",
+     "item": "PAVIMENTAÇÃO ASFALTICA",
+     "quantidade": 691.8,
+     "unidade": "km"
+    },
+    {
+     "atividade": "Projeto",
+     "item": "PONTES, VIADUTOS OU ELEVADOS DE CONCRETO",
+     "quantidade": 691.8,
+     "unidade": "km"
+    },
+    {
+     "atividade": "Projeto",
+     "item": "ESTUDO DE IMPACTO AMBIENTAL",
+     "quantidade": 691.8,
+     "unidade": "km"
+    },
+    {
+     "atividade": "Projeto",
+     "item": "ESTRADAS",
+     "quantidade": 691.8,
+     "unidade": "km"
+    },
+    {
+     "atividade": "Projeto",
+     "item": "BUEIROS",
+     "quantidade": 691.8,
+     "unidade": "km"
+    },
+    {
+     "atividade": "Projeto",
+     "item": "RODOVIA",
+     "quantidade": 691.8,
+     "unidade": "km"
+    },
+    {
+     "atividade": "Projeto",
+     "item": "SERVIÇOS AFINS E CORRELATOS EM TRANSPORTES",
+     "quantidade": 691.8,
+     "unidade": "km"
+    },
+    {
+     "atividade": "Projeto",
+     "item": "SINALIZAÇÃO",
+     "quantidade": 691.8,
+     "unidade": "km"
+    },
+    {
+     "atividade": "Projeto",
+     "item": "TRAFEGO",
+     "quantidade": 691.8,
+     "unidade": "km"
+    }
+   ],
+   "observacoes": "Execução dos Serviços Técnicos Especializados de Supervisão e Apoio à Fiscalização na Execução das Ações de Manutenção e Restauração Rodoviária, na Rodovia BR-230/PA, Sob Jurisdição da Unidade Local de Altamira. CRM Magna: 1609",
+   "contrato": "02 00393/2022",
+   "conferir": [
+    "A previsão de término na ART (12/11/2025) é anterior ao término dos serviços na ficha (14/08/2027)."
+   ]
+  },
+  {
+   "arquivo": "Anexo_ART___OSMAN_BOVE_011.pdf",
+   "numero": "PA20261511554",
+   "tipo": "Obra / serviço",
+   "forma": "Inicial",
+   "vinculo": "Co-responsável à PA20220736127",
+   "responsavel": {
+    "nome": "OSMAN BOVE",
+    "titulo": "ENGENHEIRO CIVIL, ENGENHARIA DE SEGURANCA DO TRABALHO",
+    "registro": "986841PA",
+    "rnp": "2604603357"
+   },
+   "empresa": "CONSORCIO CONSTRUBASE - CIDADE",
+   "contratoNaArt": "TT-011/2021",
+   "celebradoEm": "2021-05-25",
+   "valorContrato": 201989998.87,
+   "inicio": "2021-08-16",
+   "previsaoTermino": "2026-04-30",
+   "registradaEm": "2026-04-30",
+   "taxa": 108.39,
+   "atividades": [
+    {
+     "atividade": "Execução de obra",
+     "item": "DE PONTES",
+     "quantidade": 14758.92,
+     "unidade": "m2"
+    },
+    {
+     "atividade": "Execução de obra",
+     "item": "DE VIADUTOS",
+     "quantidade": 14758.92,
+     "unidade": "m2"
+    }
+   ],
+   "observacoes": "Execução dos Serviços Relativos ao Desenvolvimento dos Projetos Básico e Executivo para construção da Ponte sobre o Rio Xingu, na Rodovia BR-230/PA, trecho: div. TO/PA (início travessia Rio Araguaia) - div: PA/AM (Palmares), subtrecho: início travessia do Rio Xingu (Belo Monte) - fim da travessia do Rio Xingu, segmento km 571,0 – km 571,7. Extensão 700,00 m, objeto do Contrato nº 00 011/2021, celebrado em razão do Edital em Regime Diferenciado de Contratações - RDC n° 80/2015, constante do Processo nº 50600.073939/2014-14. PONTE ESTAIADA: 745,40 metros de comprimentos X 19,80 metros de largura, sendo: ESTRUTURAS: Vãos laterais em concreto armado 321,40 metros X vão central em estrutura mista metálica e concreto 424,00 metros.",
+   "contrato": "00 00011/2021",
+   "conferir": [
+    "A previsão de término na ART (30/04/2026) é anterior ao término dos serviços na ficha (31/12/2027)."
+   ]
+  },
+  {
+   "arquivo": "ART___CONTRATO_061.pdf",
+   "numero": "PA20261563483",
+   "tipo": "Obra / serviço",
+   "forma": "Inicial",
+   "vinculo": "Co-responsável à PA20261496121",
+   "responsavel": {
+    "nome": "LEANDRO GLAUBER ALVES ARAUJO",
+    "titulo": "ENGENHEIRO CIVIL",
+    "registro": "1515905462PA",
+    "rnp": "1515905462"
+   },
+   "empresa": "ACIONNE ENGENHARIA E COMÉRCIO S/A",
+   "contratoNaArt": "02 0061/2026",
+   "celebradoEm": "2026-02-09",
+   "valorContrato": 14865233.0,
+   "inicio": "2026-02-09",
+   "previsaoTermino": "2026-11-05",
+   "registradaEm": "2026-07-17",
+   "taxa": 108.39,
+   "atividades": [
+    {
+     "atividade": "Execução de manutenção",
+     "item": "DE INFRAESTRUTURA RODOVIÁRIA",
+     "quantidade": 0.5,
+     "unidade": "km"
+    }
+   ],
+   "observacoes": "Contrato n° 02 00061/2026 - Execução dos Serviços de Engenharia para Recuperação de Pontos Localizados na Rodovia: BR-230/PA, Trecho:Divisa TO/PA (Inicio Ponte sobre Rio Araguaia) Divisa PA/AM (Igarapé Palmares), Subtrecho: Placas Entroncamento BR-163 (A) (rURÓPOLIS), SEGMENTO: km909,60; Extensão: Nos pontos localizados do km 997,60 ao km 998,10",
+   "contrato": "02 00061/2026",
+   "conferir": [
+    "A ART informa a empresa ACIONNE ENGENHARIA E COMÉRCIO S/A; a ficha do SIAC traz ANAX CONSTRUCAO E COMERCIO S/A."
+   ]
+  },
+  {
+   "arquivo": "ART_SOTERO_264.pdf",
+   "numero": "PA20230961635",
+   "tipo": "Obra / serviço",
+   "forma": "Inicial",
+   "vinculo": "Co-responsável à PA20230948731",
+   "responsavel": {
+    "nome": "SOTERO DAS DORES TONON",
+    "titulo": "ENGENHEIRO CIVIL",
+    "registro": "0000155941D MG PA",
+    "rnp": "1411148606"
+   },
+   "empresa": "",
+   "contratoNaArt": "02 00264/2023",
+   "celebradoEm": "2023-05-10",
+   "valorContrato": 43350443.73,
+   "inicio": "2023-05-10",
+   "previsaoTermino": "2026-10-05",
+   "registradaEm": "2023-06-30",
+   "taxa": 96.62,
+   "atividades": [
+    {
+     "atividade": "Execução de Manutenção",
+     "item": "RODOVIA",
+     "quantidade": 78.3,
+     "unidade": "km"
+    },
+    {
+     "atividade": "Execução de Manutenção",
+     "item": "PAVIMENTAÇÃO ASFALTICA",
+     "quantidade": 78.3,
+     "unidade": "km"
+    }
+   ],
+   "observacoes": "CONTRATO Nº 02 00264/2023-CONTRATO Nº 02 00264/2023-EXECUÇÃO DOS SERVIÇOS DE MANUTENÇÃO(CONSERRVAÇÃO/RECUPERAÇÃO)RODOVIÁRIAREFERENTE AO PLANO ANUAL DE TRABALHO E ORÇAMENTO-P.A.T.O;NA RODOVIA:BR-230/PA,TRECHO:ENTR DIV.TO/PA-DIV PA/AM;SUBTRECHO:FIM TRAVESSIA RIO XINGÚ-ENTR.PA-415(B)(P/VITÓRIA DO XINGÚ);SEGMENTO:KM 571,2-KM 649,5;EXTENSÃO:78,30 KM-LOTE 4.",
+   "contrato": "02 00264/2023",
+   "conferir": [
+    "Valor na ART: R$ 43.350.443,73. Na ficha: preço inicial R$ 43.250.443,73 e PI vigente R$ 72.074.484,69.",
+    "A previsão de término na ART (05/10/2026) é anterior ao término dos serviços na ficha (07/05/2028)."
+   ]
+  },
+  {
+   "arquivo": "ART_LEANDRO_CT_267.pdf",
+   "numero": "PA20261528646",
+   "tipo": "Obra / serviço",
+   "forma": "Inicial",
+   "vinculo": "Co-responsável à PA20241133603",
+   "responsavel": {
+    "nome": "LEANDRO GLAUBER ALVES ARAUJO",
+    "titulo": "ENGENHEIRO CIVIL",
+    "registro": "1515905462PA",
+    "rnp": "1515905462"
+   },
+   "empresa": "LCM CONSTRUÇÃO E COMERCIO S/A",
+   "contratoNaArt": "02 00267/2024",
+   "celebradoEm": "2024-04-30",
+   "valorContrato": 34209999.99,
+   "inicio": "2024-04-30",
+   "previsaoTermino": "2027-03-25",
+   "registradaEm": "2026-05-18",
+   "taxa": 108.39,
+   "atividades": [
+    {
+     "atividade": "Execução de manutenção",
+     "item": "DE INFRAESTRUTURA RODOVIÁRIA",
+     "quantidade": 1.96,
+     "unidade": "km"
+    }
+   ],
+   "observacoes": "CONTRATO 02 00267/2024-EXECUÇÃO DOS SERVIÇOS DE SOLUÇÃO DOS PONTOS CRÍTICOS NOS KMS 613,50,743,40 E 744,00 DA RODOVIA BR-230/PA;TRECHO ENTR.DOV.TO/PA-DIV PA/AM;SUBTRECHO:FINAL DA PONTE S/CANAL DE FUGA DA UHE BELO MONTE -MEDICILÂNDIA;EXTENSÃO:1,98 KM.",
+   "contrato": "02 00267/2024",
+   "conferir": [
+    "A quantidade na ART (1,96 km) difere da extensão escrita nas observações (1,98 km)."
+   ]
+  },
+  {
+   "arquivo": "ART_SOTERO_310.pdf",
+   "numero": "PA20230964595",
+   "tipo": "Obra / serviço",
+   "forma": "Inicial",
+   "vinculo": "Co-responsável à PA20230961652",
+   "responsavel": {
+    "nome": "SOTERO DAS DORES TONON",
+    "titulo": "ENGENHEIRO CIVIL",
+    "registro": "0000155941D MG PA",
+    "rnp": "1411148606"
+   },
+   "empresa": "LCM CONSTRUÇÃO E COMERCIO S/A",
+   "contratoNaArt": "02 00310/2023",
+   "celebradoEm": "2023-06-06",
+   "valorContrato": 50322834.0,
+   "inicio": "2023-06-06",
+   "previsaoTermino": "2026-11-02",
+   "registradaEm": "2023-07-06",
+   "taxa": 96.62,
+   "atividades": [
+    {
+     "atividade": "Execução de Manutenção",
+     "item": "RODOVIA",
+     "quantidade": 78.3,
+     "unidade": "km"
+    },
+    {
+     "atividade": "Execução de Manutenção",
+     "item": "PAVIMENTAÇÃO ASFALTICA",
+     "quantidade": 78.3,
+     "unidade": "km"
+    }
+   ],
+   "observacoes": "ONTRATO 02 00310/2023-EXECUÇÃO DOS SERVIÇOS DE MANUTENÇÃO(CONSERVAÇÃO/RECUPERAÇÃO)RODOVIÁRIA REF AO PLANO ANUAL DE TRABALHO E ORÇAMENTO-P.A.T.O NA RODOVIA BR-230/PA;TRECHO ENTRONCAMENTO DIVISA TO/PA-DIVISA PA/AM,SUBTRECHO:RIO ARATAÚ-RIO ANAPÚ;SEGMENTO KM 390,7-KM 495,6,LOTE 02;EXTENSÃO:104,90 KM.",
+   "contrato": "02 00310/2023",
+   "conferir": [
+    "A quantidade na ART (78,30 km) difere da extensão escrita nas observações (104,90 km).",
+    "A previsão de término na ART (02/11/2026) é anterior ao término dos serviços na ficha (03/06/2028)."
+   ]
+  },
+  {
+   "arquivo": "ART_LEANDRO_314.pdf",
+   "numero": "PA20261539994",
+   "tipo": "Obra / serviço",
+   "forma": "Inicial",
+   "vinculo": "Co-responsável à PA20261538596",
+   "responsavel": {
+    "nome": "LEANDRO GLAUBER ALVES ARAUJO",
+    "titulo": "ENGENHEIRO CIVIL",
+    "registro": "1515905462PA",
+    "rnp": "1515905462"
+   },
+   "empresa": "LCM CONSTRUÇÃO E COMERCIO S/A",
+   "contratoNaArt": "02 00314/2026",
+   "celebradoEm": "2026-05-25",
+   "valorContrato": 68353625.46,
+   "inicio": "2026-05-25",
+   "previsaoTermino": "2027-02-13",
+   "registradaEm": "2026-06-08",
+   "taxa": 108.39,
+   "atividades": [
+    {
+     "atividade": "Execução de manutenção",
+     "item": "DE PAVIMENTAÇÃO ASFÁLTICA PARA RODOVIAS",
+     "quantidade": 94.16,
+     "unidade": "km"
+    }
+   ],
+   "observacoes": "CONTRATO Nº 02 00314/2026, CUJO OBJETO É A EXECUÇÃO DOS SERVIÇOS EMERGENCIAIS DE RECUPERAÇÃO NA RODOVIA BR-230/PA, TRECHO: INÍCIO PONTE S/RIO ARAGUAIA (DIV. TO/PA) – DIV. PA/AM(IGARAPÉ PALMARES), SUBTRECHO:FIM DA PAVIMENTAÇÃO URUARÁ,SEGMENTO: KM 743,80 KM 848,80;EXTENSÃO: NOS PONTOS LOCALIZADOS ENTRE OS KM 748,41 E KM 842,57; SNV 202602A: 230BPA1530 230BPA1540; LOTE 1",
+   "contrato": "02 00314/2026",
+   "conferir": []
+  },
+  {
+   "arquivo": "Anexo_ART___JOAO_MATHEUS_315.pdf",
+   "numero": "PA20261545585",
+   "tipo": "Obra / serviço",
+   "forma": "Inicial",
+   "vinculo": "Co-responsável à PA20261545051",
+   "responsavel": {
+    "nome": "JOAO MATHEUS MIRANDA MONTEIRO PARENTE",
+    "titulo": "ENGENHEIRO CIVIL",
+    "registro": "938889PA",
+    "rnp": "2417118181"
+   },
+   "empresa": "",
+   "contratoNaArt": "00315/2026",
+   "celebradoEm": "2026-05-25",
+   "valorContrato": 33153248.72,
+   "inicio": "2026-05-25",
+   "previsaoTermino": "2027-02-13",
+   "registradaEm": "2026-06-17",
+   "taxa": 108.39,
+   "atividades": [
+    {
+     "atividade": "Anteprojeto",
+     "item": "COMPACTAÇÃO",
+     "quantidade": 87085.35,
+     "unidade": "m3"
+    },
+    {
+     "atividade": "Execução de obra",
+     "item": "DE APLICAÇÃO DE CONCRETO",
+     "quantidade": 79.8,
+     "unidade": "m3"
+    },
+    {
+     "atividade": "Execução de obra",
+     "item": "DE OBRAS EM ROCHA",
+     "quantidade": 56785.49,
+     "unidade": "m3"
+    },
+    {
+     "atividade": "Execução de obra",
+     "item": "BUEIRO",
+     "quantidade": 84.0,
+     "unidade": "m"
+    },
+    {
+     "atividade": "Execução de obra",
+     "item": "LIMPEZA DE TERRENO",
+     "quantidade": 137673.78,
+     "unidade": "m2"
+    },
+    {
+     "atividade": "Execução de obra",
+     "item": "DE REFORÇO DE ESTRUTURAS METÁLICAS",
+     "quantidade": 3340.96,
+     "unidade": "kg"
+    },
+    {
+     "atividade": "Execução de obra",
+     "item": "BOCA DE LOBO",
+     "quantidade": 22.0,
+     "unidade": "un"
+    }
+   ],
+   "observacoes": "ART REFERENTE CONTRATO Nº 02 00315/2026, CUJO OBJETO É A EXECUÇÃO DOS SERVIÇOS EMERGENCIAIS DE RECUPERAÇÃO NA RODOVIA BR-230/PA, TRECHO: INÍCIO PONTE S/RIO ARAGUAIA (DIV. TO/PA) DIV. PA/AM (IGARAPÉ PALMARES), SUBTRECHO: URUARÁ ENTR. BR-163/230 (RURÓPOLIS), SEGMENTO: KM 848,80 – KM 999,80; EXTENSÃO: NOS PONTOS LOCALIZADOS ENTRE OS KM 874,19 E KM 997,85; SNV 202602A: 230BPA1550 – 230BPA1580; LOTE 2.",
+   "contrato": "02 00315/2026",
+   "conferir": []
+  },
+  {
+   "arquivo": "Anexo_ART___KAIO_GOMES___385.pdf",
+   "numero": "PA20251443385",
+   "tipo": "Obra / serviço",
+   "forma": "Substituição de dados (gera boleto) à PA20241182616",
+   "vinculo": "Co-responsável à PA20241173703",
+   "responsavel": {
+    "nome": "KAIO GOMES DA SILVA",
+    "titulo": "ENGENHEIRO CIVIL, ENGENHEIRO DE SEGURANÇA DO TRABALHO",
+    "registro": "965492PA",
+    "rnp": "1420477439"
+   },
+   "empresa": "CONSORCIO LCM/AGR/ITAMARACA - BR 230/PA",
+   "contratoNaArt": "02 - 385/2024",
+   "celebradoEm": "2024-07-01",
+   "valorContrato": 34778419.3,
+   "inicio": "2024-07-01",
+   "previsaoTermino": "2026-12-30",
+   "registradaEm": "2025-12-05",
+   "taxa": 103.03,
+   "atividades": [
+    {
+     "atividade": "Execução de obra",
+     "item": "POR CORTINA ATIRANTADA",
+     "quantidade": 962.0,
+     "unidade": "m3"
+    },
+    {
+     "atividade": "Execução de obra",
+     "item": "DE PAVIMENTAÇÃO ASFÁLTICA PARA RODOVIAS",
+     "quantidade": 787.68,
+     "unidade": "t"
+    },
+    {
+     "atividade": "Execução de obra",
+     "item": "EM GABIÃO",
+     "quantidade": 1558.0,
+     "unidade": "m3"
+    },
+    {
+     "atividade": "Execução de obra",
+     "item": "POR SOLO GRAMPEADO",
+     "quantidade": 4980.0,
+     "unidade": "m"
+    }
+   ],
+   "observacoes": "ART REFERENTE O 2º TERMO ADITIVO DE PRORROGAÇÃO DOS PRAZOS DE VIGÊNCIA E EXECUÇÃO, AO CONTRATO Nº 02 00385/2024 DE EXECUÇÃO DOS SERVIÇOS DE SOLUÇÃO DOS PONTOS CRÍTICOS - NOS KMS 399,60, 403,45, 447,81 E455,00 DA BR-230/PA.",
+   "contrato": "02 00385/2024",
+   "conferir": []
+  },
+  {
+   "arquivo": "Anexo_ART___WALLACY_DOS_SANTOS_BRAZ_424.pdf",
+   "numero": "PA20251385284",
+   "tipo": "Obra / serviço",
+   "forma": "Inicial",
+   "vinculo": "Co-responsável (ART principal)",
+   "responsavel": {
+    "nome": "WALLACY DOS SANTOS BRAZ",
+    "titulo": "ENGENHEIRO CIVIL",
+    "registro": "1518009760PA",
+    "rnp": "1518009760"
+   },
+   "empresa": "",
+   "contratoNaArt": "02 00424/2024",
+   "celebradoEm": "2024-07-09",
+   "valorContrato": 6497542.91,
+   "inicio": "2024-07-09",
+   "previsaoTermino": "2026-01-09",
+   "registradaEm": "2025-09-09",
+   "taxa": 271.47,
+   "atividades": [
+    {
+     "atividade": "Execução de manutenção",
+     "item": "DE RECUPERAÇÃO DE PONTES",
+     "quantidade": 36.0,
+     "unidade": "un"
+    },
+    {
+     "atividade": "Execução de manutenção",
+     "item": "DE RECUPERAÇÃO DE ESTRUTURAS ESPECIAIS",
+     "quantidade": 36.0,
+     "unidade": "un"
+    },
+    {
+     "atividade": "Execução de manutenção",
+     "item": "DE ESTRUTURA DE CONCRETO ARMADO",
+     "quantidade": 36.0,
+     "unidade": "un"
+    },
+    {
+     "atividade": "Execução de manutenção",
+     "item": "DE REPARO DE ESTRUTURAS EM CONCRETO",
+     "quantidade": 36.0,
+     "unidade": "un"
+    }
+   ],
+   "observacoes": "MANUTENÇÃO DE 36( TRINTA E SEIS) OBRAS DE ARTE ESPECIAIS-OAE, NA BR 230, TRECHO DIV TO/PA (INICIO PONTE S/ RIO ARAGUAIA) - DIV PA/AM (IGARAPÉ PALMARES) SUBTRECHO ENTRE BR 422 (NOVO REPARTIMENTO) ENTRE BR163 A (RUROPOLIS), SEGUIMENTO KM301,1 AO KM999,6,INCLUSIVE PROJETO, MONTAGEM E DESMONTAGEM DE ESTRUTURAS METÁLICAS TUBULARES PROVISORIAS (ANDAIMES, ESCORAMENTOS E PLATAFORMAS DE TRABALHO INFERIORES AO TABULEIRO DAS PONTES",
+   "contrato": "02 00424/2024",
+   "conferir": [
+    "A previsão de término na ART (09/01/2026) é anterior ao término dos serviços na ficha (08/12/2028)."
+   ]
+  },
+  {
+   "arquivo": "ART_LEANDRO_CT_437.pdf",
+   "numero": "PA20261531707",
+   "tipo": "Obra / serviço",
+   "forma": "Inicial",
+   "vinculo": "Co-responsável à PA20251433500",
+   "responsavel": {
+    "nome": "LEANDRO GLAUBER ALVES ARAUJO",
+    "titulo": "ENGENHEIRO CIVIL",
+    "registro": "1515905462PA",
+    "rnp": "1515905462"
+   },
+   "empresa": "LCM CONSTRUÇÃO E COMERCIO S/A",
+   "contratoNaArt": "02 00437/2021",
+   "celebradoEm": "2021-09-01",
+   "valorContrato": 35398999.93,
+   "inicio": "2021-09-01",
+   "previsaoTermino": "2026-08-30",
+   "registradaEm": "2026-05-22",
+   "taxa": 108.39,
+   "atividades": [
+    {
+     "atividade": "Execução de manutenção",
+     "item": "DE INFRAESTRUTURA RODOVIÁRIA",
+     "quantidade": 122.0,
+     "unidade": "km"
+    },
+    {
+     "atividade": "Execução de manutenção",
+     "item": "DE PAVIMENTAÇÃO ASFÁLTICA PARA RODOVIAS",
+     "quantidade": 122.0,
+     "unidade": "km"
+    }
+   ],
+   "observacoes": "CONTRATO Nº 02 00437/2021-EXECUÇÃO DOS SERVIÇOS DE MANUTENÇÃO(CONSERVAÇÃO/RECUPERAÇÃ0)RODOVIÁRIA REFERENTE AO PLANO ANUAL DE TRABALHO E ORÇAMENTO-P.A.T.O,RODOVIA:BR-230/PA;TRECHO :ENTRONCAMENTO DIVISA TO/PA-DIVISA PA/AM;SUBTRECHO:ENTRONCAMENTO MEDICILÂNDIA-MARIZEIRA;SEGMENTO:KM 75,90 AO KM 872,90;EXTENSÃO:122,00 KM-LOTE 01.",
+   "contrato": "02 00437/2021",
+   "conferir": [
+    "O segmento escrito nas observações (km 75,90 ao km 872,90) não fecha com a extensão de 122,00 km.",
+    "A previsão de término na ART (30/08/2026) é anterior ao término dos serviços na ficha (30/08/2027)."
+   ]
+  },
+  {
+   "arquivo": "ART_LEANDRO_CT_438.pdf",
+   "numero": "PA20261528666",
+   "tipo": "Obra / serviço",
+   "forma": "Inicial",
+   "vinculo": "Co-responsável à PA20251290774",
+   "responsavel": {
+    "nome": "LEANDRO GLAUBER ALVES ARAUJO",
+    "titulo": "ENGENHEIRO CIVIL",
+    "registro": "1515905462PA",
+    "rnp": "1515905462"
+   },
+   "empresa": "LCM CONSTRUÇÃO E COMERCIO S/A",
+   "contratoNaArt": "Não especificado",
+   "celebradoEm": "2021-09-01",
+   "valorContrato": 36297999.98,
+   "inicio": "2021-09-01",
+   "previsaoTermino": "2026-11-28",
+   "registradaEm": "2026-05-18",
+   "taxa": 108.39,
+   "atividades": [
+    {
+     "atividade": "Execução de manutenção",
+     "item": "DE INFRAESTRUTURA RODOVIÁRIA",
+     "quantidade": 134.0,
+     "unidade": "km"
+    },
+    {
+     "atividade": "Execução de manutenção",
+     "item": "DE PAVIMENTAÇÃO ASFÁLTICA PARA RODOVIAS",
+     "quantidade": 134.0,
+     "unidade": "km"
+    }
+   ],
+   "observacoes": "CONTRATO Nº 02 00438/2021-EXECUÇÃO DOS SERVIÇOS DE MANUTENÇÃO(CONSERVAÇÃO/RECUPERAÇÃO)RODOVIÁRIA REF AO P.A.T.O.,RODOVIA:VR-230/PA;TRECHO:ENTRONCAMENTO DIV TO/PA-DIVISA PA/AM;SUBTRECHO:ENTRONCAMENTO URUARÁ-MARIZEIRA A RURÓPOLIS;SEG:KM 872,90 AO KM 1.006,90 E EXTENSÃO:134 KM-LOTE 02.",
+   "contrato": "02 00438/2021",
+   "conferir": [
+    "O campo Contrato da ART está como “Não especificado”; o número foi lido das observações.",
+    "A previsão de término na ART (28/11/2026) é anterior ao término dos serviços na ficha (30/08/2027)."
+   ]
+  },
+  {
+   "arquivo": "Anexo_ART___ANTONIO_ALVES_FERREIRA_JUNIOR_558.pdf",
+   "numero": "PA20251409188",
+   "tipo": "Obra / serviço",
+   "forma": "Inicial",
+   "vinculo": "Co-responsável à PA20251407567",
+   "responsavel": {
+    "nome": "ANTONIO ALVES FERREIRA JUNIOR",
+    "titulo": "ENGENHEIRO CIVIL",
+    "registro": "16171D PA PA",
+    "rnp": "1506147755"
+   },
+   "empresa": "ETHOS ENGENHARIA DE INFRAESTRUTURA S/A",
+   "contratoNaArt": "02 00558/2025",
+   "celebradoEm": "2025-10-03",
+   "valorContrato": 54649000.0,
+   "inicio": "2025-10-03",
+   "previsaoTermino": "2028-10-02",
+   "registradaEm": "2025-10-10",
+   "taxa": 103.03,
+   "atividades": [
+    {
+     "atividade": "Execução de obra",
+     "item": "DE INFRAESTRUTURA RODOVIÁRIA",
+     "quantidade": 82.3,
+     "unidade": "km"
+    }
+   ],
+   "observacoes": "Execução dos Serviços Necessários de Manutenção Rodoviária (Conservação/Recuperação) na Rodovia BR-230/PA, Trecho: Divisa TO/PA - Divisa PA/AM, Subtrecho: Entre BR-422(Novo Repartimento) - Rio Arataú, Segmento: km 301,10 ao km 383,40, Extensão: 82,30 km; Lote Único",
+   "contrato": "02 00558/2025",
+   "conferir": [
+    "Valor na ART: R$ 54.649.000,00. Na ficha: preço inicial R$ 54.648.440,27 e PI vigente R$ 54.648.440,27."
+   ]
+  },
+  {
+   "arquivo": "ART_FERNANDO_665.pdf",
+   "numero": "PA20241223615",
+   "tipo": "Obra / serviço",
+   "forma": "Inicial",
+   "vinculo": "Co-responsável à PA20241222696",
+   "responsavel": {
+    "nome": "ANTONIO FERNANDO REIS DE SOUSA JUNIOR",
+    "titulo": "ENGENHEIRO CIVIL",
+    "registro": "1501912275PA",
+    "rnp": "1501912275"
+   },
+   "empresa": "LCM CONSTRUÇÃO E COMERCIO S/A",
+   "contratoNaArt": "02 00665/2024",
+   "celebradoEm": "2024-10-09",
+   "valorContrato": 65429000.0,
+   "inicio": "2024-10-09",
+   "previsaoTermino": "2028-03-06",
+   "registradaEm": "2024-11-05",
+   "taxa": 99.64,
+   "atividades": [
+    {
+     "atividade": "Execução de Manutenção",
+     "item": "RODOVIA",
+     "quantidade": 101.4,
+     "unidade": "km"
+    }
+   ],
+   "observacoes": "CONTRATO Nº 02 00665/2024 DE EXECUÇÃO DOS SERVIÇOS DE MANUTENÇÃO (CONSERVAÇÃO/RECUPERAÇÃO)RODOVIÁRIA REFERENTE AO PLANO ANUAL DE TRABALHO E ORÇAMENTO -PATO;NA RODOVIA BR-230/PA,TRECHO ENTRONCAMENTO DIVISA TO/PA-DIVISA PA/AM,SUBTRECHO:FIM DA TRAVESSIA URBANA DE ALTAMIRA -FIM DA PAVIMENTAÇÃO, SEGMENTO KM 642,20 AO KM 743,60;EXTENSÃO:101,40 KM-LOTE 05.",
+   "contrato": "02 00665/2024",
+   "conferir": []
+  },
+  {
+   "arquivo": "ART_Marcelo_Lorenzetti_709.pdf",
+   "numero": "PA20220711406",
+   "tipo": "Obra / serviço",
+   "forma": "Substituição por erro de digitação à PA20220711071",
+   "vinculo": "",
+   "responsavel": {
+    "nome": "MARCELO LORENZETTI",
+    "titulo": "ENGENHEIRO CIVIL",
+    "registro": "465702PA",
+    "rnp": "2604583127"
+   },
+   "empresa": "SINALISA SEGURANCA VIARIA LTDA.",
+   "contratoNaArt": "0200709/2021",
+   "celebradoEm": "2021-12-10",
+   "valorContrato": 29605625.0,
+   "inicio": "2021-12-10",
+   "previsaoTermino": "2024-12-09",
+   "registradaEm": "2022-01-21",
+   "taxa": 0.0,
+   "atividades": [
+    {
+     "atividade": "Execução de Obra Técnica",
+     "item": "SINALIZAÇÃO",
+     "quantidade": 128160.0,
+     "unidade": "m²"
+    }
+   ],
+   "observacoes": "Execução dos Serviços de Engenharia para Sinalização Rodoviária (Manutenção/Conservação/Recuperação) referente ao Plano Anual de Trabalho e Orçamento – PATO de Sinalização, Rodovia: BR-230/PA, Lote Único: Trecho: ENTR. DIV. TO/PA - DIV PA/AM, Subtrecho: ENTR. BR-422 (NOVO REPARTIMENTO) - ENTR BR-163(A) (RURÓPOLIS), Segmento: Km 308,40 (Novo Repartimento) – Km 1.006,9 (Rurópolis)., PNV: 230BPA1400 - 230BPA1580 (SNV: 202101A)",
+   "contrato": "02 00709/2021",
+   "conferir": [
+    "A previsão de término na ART (09/12/2024) é anterior ao término dos serviços na ficha (08/12/2026)."
+   ]
+  },
+  {
+   "arquivo": "ART_FERNANDO_CT_731.pdf",
+   "numero": "PA20230894414",
+   "tipo": "Obra / serviço",
+   "forma": "Inicial",
+   "vinculo": "Co-responsável à PA20230890979",
+   "responsavel": {
+    "nome": "ANTONIO FERNANDO REIS DE SOUSA JUNIOR",
+    "titulo": "ENGENHEIRO CIVIL",
+    "registro": "1501912275PA",
+    "rnp": "1501912275"
+   },
+   "empresa": "LCM CONSTRUÇÃO E COMERCIO S/A",
+   "contratoNaArt": "02 00731/2022",
+   "celebradoEm": "2022-12-29",
+   "valorContrato": 25620509.4,
+   "inicio": "2022-12-29",
+   "previsaoTermino": "2025-05-27",
+   "registradaEm": "2023-02-08",
+   "taxa": 96.62,
+   "atividades": [
+    {
+     "atividade": "Execução de Manutenção",
+     "item": "RODOVIA",
+     "quantidade": 15.22,
+     "unidade": "km"
+    },
+    {
+     "atividade": "Execução de Manutenção",
+     "item": "PAVIMENTAÇÃO ASFALTICA",
+     "quantidade": 15.22,
+     "unidade": "km"
+    }
+   ],
+   "observacoes": "Contrato nº 02 00731/2022- Execução dos serviços de manutenção (conservação/recuperação) rodoviária referente ao Plano Anual de Trabalho e Orçamento – P.A.T.O na rodovia: BR-230/PA; trecho: divisa TO/PA – divisa PA/AM , subtrecho: entroncamento da PA-415(B) (p/Vitória do Xingu) - Entroncamento da BR-230 – Fim Travessia de Altamira ; segmento: km 0,00 – km 15,22 ; extensão: 15,22 km, Lote: Único.",
+   "contrato": "02 00731/2022",
+   "conferir": [
+    "Contrato celebrado em 29/12/2022 na ART; assinatura em 30/12/2022 na ficha do SIAC.",
+    "A previsão de término na ART (27/05/2025) é anterior ao término dos serviços na ficha (31/12/2026)."
+   ]
+  }
+ ],
+ "ignorados": [
+  {
+   "arquivo": "Anexo_ART___ARNALDO_JORGE___419.pdf",
+   "motivo": "não é uma ART do CREA (o PDF traz outro documento)"
+  }
+ ]
+}

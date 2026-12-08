@@ -217,7 +217,7 @@ const DEF_CFG={
   objeto:"Prestação de serviços técnicos especializados de supervisão e apoio à fiscalização na execução das ações de manutenção e restauração rodoviária, sob jurisdição da Superintendência Regional do DNIT no Estado do Pará, Lote Único",
   mesBase:"2022-08",segmentos:[],dadosSup:[],logoId:null,logoUrl:""
 };
-let cfg=structuredClone(DEF_CFG), contratos=[], rel=null, comuns={lote:{},contratos:{}}, FIN={};
+let cfg=structuredClone(DEF_CFG), contratos=[], rel=null, comuns={lote:{},contratos:{}}, FIN={}, EMPS=null;
 let cur={view:"home",prod:"01",ym:null,tab:"abertura"};
 let DB=null,ASSETS=null,DL=null,dbReady=false;
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -562,18 +562,57 @@ async function lerPlanilhasFin(files,modo="fin"){const X=await carregarXlsx();co
     itens[n].fontes=Object.values(t.fonteT).flat();}
   return{itens,arquivos:nomes,semNum};}
 /* A importação vale para o mês em que foi feita e para os seguintes, até a próxima */
-function finPara(ym){const ks=Object.keys(FIN).filter(k=>k<=ym).sort();return ks.length?FIN[ks[ks.length-1]]:null;}
+/* Empenhos fixos (config/empenhos, vindos das telas do SIAC): valem sobre os da planilha EMP em qualquer mês */
+function sobreporEmp(F){if(!F||!EMPS||!EMPS.contratos)return F;F.itens=F.itens||{};
+  for(const[n,e]of Object.entries(EMPS.contratos)){const it=F.itens[n]=F.itens[n]||{titulo:"",fonteT:{},oculto:{},fontes:[]};it.emp=e.empenhos||[];if(!it.empTitulo&&e.titulo)it.empTitulo=e.titulo;}
+  return F;}
+function finPara(ym){const ks=Object.keys(FIN).filter(k=>k<=ym).sort();return ks.length?sobreporEmp(FIN[ks[ks.length-1]]):null;}
 function finItem(ym,num){const F=finPara(ym);return F&&num&&F.itens?F.itens[num]||null:null;}
 const finSup=s=>s.fin==="sup"||s.fin==="ccsup"||s.fin==="eqsup";
 function numSecFin(s,cx){return numContrato(finSup(s)?cfg.contratoSup:cx.contrato);}
 /* ============ Fichas contratuais do SIAC (PDF) ============ */
 const ROT_FICHA=["Número do Contrato","Número do Processo","Nº do Edital","Tipo do Contrato","Tipo de Intervenção","Situação do Contrato","Empresa Executora","Objeto do Contrato","Fiscal","Substituto(s)","Unidade Local (UL)",
-  "Data da Assinatura","Início dos Serviços","Término dos Serviços","Início da Vigência","Término da Vigência","Nº dias para a Execução","Data-Base","Preço Inicial","Total de Aditivos","PI Vigente","Total Reajustamento","Total (PI + R)","Extensão Total"];
+  "Data da Assinatura","Início dos Serviços","Término dos Serviços","Início da Vigência","Término da Vigência","Nº dias para a Execução","Data-Base","Preço Inicial","Total de Aditivos","PI Vigente","Total Reajustamento","Total (PI + R)","Extensão Total",
+  "LICITAÇÃO","Orgão de Origem","Modal do Contrato","Tipo","PIN","Lotes","Modalidade","Motivo","Situação da Obra/Serviço","Situação TCU","Regime Execução","Administração Contrato","Programa DNIT","Órgão Convenente","Nº do Convênio","Empresa Supervisora",
+  "Unid. de Lavratura","Unidade Gestora","Unid. Resp. Fiscalização","Gestor Titular","Gestor Substituto","Fiscal Administrativo","Fiscal Adm. Substituto","Unid. Resp. Gestão Pag.",
+  "Data da Proposta","Contagem","Data da Aprovação","Nº dias (Prazo de Execução)","Data da Publicação","Prev. Inicial do Término","Número da OS/OF","Data Emissão da OS/OF","Nº de Dias Paralisados","Data Assinatura da OS","Nº de Dias Prorrogados","Prazo de Vigência",
+  "Forma de Cálculo","Data dos Índices Iniciais","Mês Mudança Índices","Percentual do OGU","Entidade Externa","Percentual da Entidade","Percentual","Desempenho Contratual Parcial"];
+const TIT_FICHA=["FICHA CONTRATUAL","CADASTRO BÁSICO","UNIDADES RESPONSÁVEIS","LOCALIZAÇÃO DA OBRA","DATAS","PRAZO DE EXECUÇÃO","REAJUSTAMENTO","VALORES (R$)","FONTE DE RECURSOS:","GARANTIA DE EXECUÇÃO DO CONTRATO:","INDICE DE DESEMPENHO CONTRATUAL","OBSERVAÇÕES"];
+/* O SIAC troca o travessão por "¿" e às vezes perde acentos no próprio PDF; só se recupera o que é certo (mesma regra do extrair_fichas.py) */
+const semFalhaSiac=t=>t.replace(/(^|\s)¿(?=\s|$)/g,"$1–").replace(/¿¿O/g,"ÇÃO").replace(/MEDICIL¿NDIA/g,"MEDICILÂNDIA");
 /* Células do PDF: junta as palavras de um texto justificado, mas nunca um rótulo ao seu valor */
-function celulasDeItens(items,p){const rot=new Set(ROT_FICHA.map(normT));const cs=items.filter(it=>it.str&&it.str.trim()).map(it=>({p,x:it.transform[4],y:it.transform[5],w:it.width||0,s:it.str.trim().replace(/¿/g,"–")})).sort((a,b)=>b.y-a.y||a.x-b.x);
+function celulasDeItens(items,p){const rot=new Set(ROT_FICHA.map(normT));const cs=items.filter(it=>it.str&&it.str.trim()).map(it=>({p,x:it.transform[4],y:it.transform[5],w:it.width||0,s:semFalhaSiac(it.str.trim())})).sort((a,b)=>b.y-a.y||a.x-b.x);
   const out=[];for(const c of cs){const u=out[out.length-1];if(u&&Math.abs(u.y-c.y)<1.5&&c.x-(u.x+u.w)<10&&c.x>u.x&&!rot.has(normT(u.s))){u.s+=" "+c.s;u.w=c.x+c.w-u.x;}else out.push({...c});}return out;}
 function linhasDeCelulas(cs){const out=[];for(const c of cs){const l=out.find(l=>l.p===c.p&&Math.abs(l.y-c.y)<=3);if(l)l.c.push(c);else out.push({p:c.p,y:c.y,c:[c]});}
   return out.sort((a,b)=>a.p-b.p||b.y-a.y).map(l=>l.c.sort((a,b)=>a.x-b.x));}
+/* Todos os campos da ficha, cada valor ligado ao rótulo mais próximo (mesma regra do extrair_fichas.py) */
+function camposFicha(C){const limpa=t=>t.replace(/\s+/g," ").trim();
+  const rotulos=new Map(ROT_FICHA.map(r=>[normT(r),r])),titulos=new Set(TIT_FICHA.map(normT));
+  const ordem=[...C].sort((a,b)=>a.p-b.p||b.y-a.y||a.x-b.x);
+  const rodape=ordem.filter(c=>/^Solicitado por/.test(c.s)).map(r=>ordem.filter(c=>c.p===r.p&&Math.abs(c.y-r.y)<=3).map(c=>c.s).join(" "))[0]||"";
+  const rodapes=ordem.filter(c=>/^Solicitado por/.test(c.s));
+  const cs=ordem.filter(c=>!rodapes.some(r=>r.p===c.p&&Math.abs(c.y-r.y)<=3)&&!/^(Departamento Nacional|Diretoria de Administra|Coordenação-Geral de Tecnologia|Página \d+ de)/.test(c.s));
+  const marco=t=>cs.find(c=>normT(c.s)===normT(t));const depois=(a,b)=>a.p>b.p||(a.p===b.p&&a.y<b.y-1);
+  const iniLoc=marco("LOCALIZAÇÃO DA OBRA"),fimLoc=marco("Extensão Total"),obsT=marco("OBSERVAÇÕES"),garantia=marco("GARANTIA DE EXECUÇÃO DO CONTRATO:");
+  const noLocal=c=>iniLoc&&fimLoc&&(c===iniLoc||depois(c,iniLoc))&&(c.p<fimLoc.p||(c.p===fimLoc.p&&c.y>fimLoc.y+3));
+  const corpo=cs.filter(c=>!noLocal(c)&&!(obsT&&depois(c,obsT)));
+  const nome=r=>{const n=rotulos.get(normT(r.s));
+    if((n==="Tipo"||n==="Percentual")&&garantia&&r.p===garantia.p&&r.y<garantia.y)return "Garantia - "+n;
+    return n==="Tipo"?"Tipo de Licitação":n;};
+  const rots=corpo.filter(c=>rotulos.has(normT(c.s))&&!titulos.has(normT(c.s)));
+  const campos={};for(const r of rots)campos[nome(r)]="";const feitos=[];
+  for(const v of corpo){if(rotulos.has(normT(v.s))||titulos.has(normT(v.s)))continue;
+    const vizinhos=tol=>rots.filter(r=>r.p===v.p&&Math.abs(r.y-v.y)<=tol&&r.x<v.x&&v.x-(r.x+r.w)<175).sort((a,b)=>Math.round(Math.abs(a.y-v.y))-Math.round(Math.abs(b.y-v.y))||(v.x-a.x-a.w)-(v.x-b.x-b.w));
+    let chave=null;const perto=vizinhos(2.5);
+    if(perto.length)chave=nome(perto[0]);
+    else{const acima=feitos.filter(f=>f.v.p===v.p&&Math.abs(f.v.x-v.x)<4&&f.v.y-v.y>0&&f.v.y-v.y<=12);
+      if(acima.length)chave=acima[acima.length-1].chave;else{const longe=vizinhos(6);if(longe.length)chave=nome(longe[0]);}}
+    if(chave){if(campos[chave]!==v.s)campos[chave]=limpa((campos[chave]||"")+" "+v.s);feitos.push({v,chave});}}
+  const ext=fimLoc&&corpo.find(c=>c.p===fimLoc.p&&Math.abs(c.y-fimLoc.y)<=3&&/^[\d.]+,\d+$/.test(c.s));campos["Extensão Total"]=ext?ext.s:"";
+  const lei=(campos["LICITAÇÃO"]||"").match(/\d{1,2}\.\d{3}\/\d{4}/);if(lei)campos["LICITAÇÃO"]="Lei "+lei[0];
+  const obs=obsT?linhasDeCelulas(cs.filter(c=>depois(c,obsT))).map(l=>limpa(l.map(c=>c.s).join(" "))):[];
+  const em=rodape.match(/em (\d{2})\/(\d{2})\/(\d{4})/);
+  return{campos,obs,emitidaEm:em?`${em[3]}-${em[2]}-${em[1]}`:null};}
 function parseFicha(C){const nt=s=>normT(s);const L=linhasDeCelulas(C);
   const val=(rot,mult)=>{const r=nt(rot);const lab=C.find(c=>nt(c.s)===r);if(!lab)return null;
     const v=C.filter(c=>c.p===lab.p&&c.x>lab.x+1&&c.x-lab.x<260&&Math.abs(c.y-lab.y)<=5).sort((a,b)=>Math.round(Math.abs(a.y-lab.y))-Math.round(Math.abs(b.y-lab.y))||a.x-b.x)[0];
@@ -601,7 +640,7 @@ function parseFicha(C){const nt=s=>normT(s);const L=linhasDeCelulas(C);
     iniVig:data(val("Início da Vigência")),fimVig:data(val("Término da Vigência")),prazoExec:num(val("Nº dias para a Execução")),
     dataBase:mDb?`${mDb[2]}-${mDb[1]}`:null,pi:num(val("Preço Inicial")),aditivos:num(val("Total de Aditivos")),piVigente:num(val("PI Vigente")),reaj:num(val("Total Reajustamento")),total:num(val("Total (PI + R)")),
     segs,extTotal:extT?numBR(extT):null};
-  return f.numero?f:null;}
+  return f.numero?{...f,...camposFicha(C)}:null;}
 
 const uf2=u=>/^PAR/.test(normT(u))?"PA":String(u||"").trim();
 const fmtDB=d=>d&&d.length===7?d.slice(5)+"/"+d.slice(0,4):fmtData(d);
@@ -617,6 +656,7 @@ function quadroAdm(it,c,sup){const b=it&&it.cc?JSON.parse(JSON.stringify(it.cc))
         const mun=[...new Set(f.segs.flatMap(x=>String(x.municipios||"").split(",").map(t=>t.trim()).filter(Boolean)))];
         q.trecho=f.segs.map(x=>[x.subtrecho,x.pnvIni&&"PNV Inicial: "+x.pnvIni,x.pnvFim&&"PNV Final: "+x.pnvFim].filter(Boolean).join("\n")).join("\n")+(mun.length?"\nMunicípio(s): "+mun.join(", "):"");
         if(f.extTotal!=null)q.extensao=fmt2(f.extTotal)+" km";}}}
+  if(!sup&&c){const t=fiscaisDe(c).titular;if(t)q.fiscal=t.nome;if(c.objeto)q.objeto=c.objeto;}
   if(!q.objeto)q.objeto=(fs&&fs.objeto)||(f&&f.objeto)||"";return q;}
 /* Última medição com valor no histórico de medições (HM), mesmo que seja posterior ao mês do relatório */
 function ultMedFin(it){const rows=(it.fin||[]).filter(x=>x.tot!=null);return rows[rows.length-1]||null;}
@@ -807,10 +847,13 @@ function relPath(r){return `relatorios/${r.prod}_${r.ym}`;}
 function changed(){
   if(!rel)return;
   rel.atualizadoEm=new Date().toISOString();
-  pendingSnapshot={path:relPath(rel),data:clonar(rel)};
+  const caminho=relPath(rel);
+  // gravação de outro relatório ainda na fila (falhou ou está esperando) vai para a fila dos cadastros, não se perde
+  if(pendingSnapshot&&pendingSnapshot.path!==caminho)salvarDoc(pendingSnapshot.path,pendingSnapshot.data);
+  pendingSnapshot={path:caminho,data:clonar(rel)};
   clearTimeout(saveT);
   setStatus("Alterações não salvas…");
-  saveT=setTimeout(salvar,700);
+  saveT=setTimeout(()=>{saveT=null;salvar();},700);
   debounceChecks();
 }
 async function salvar(){
@@ -820,29 +863,40 @@ async function salvar(){
   if(!snap)return;
   pendingSnapshot=null;
   saving=true;setStatus("Salvando…");
+  let falhou=false;
   try{
     await DB.doc(snap.path).set(snap.data);
     setStatus("Salvo às "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}));
   }catch(e){
-    pendingSnapshot=snap;
+    falhou=true;if(!pendingSnapshot)pendingSnapshot=snap;
     setStatus("Erro ao salvar ("+(e.code||e.message)+"). Tente de novo.");
   }
   saving=false;
-  if(pendingSave||pendingSnapshot){pendingSave=false;await salvar();}
+  if(!falhou&&(pendingSave||pendingSnapshot)){pendingSave=false;await salvar();}
 }
 async function flushSave(){
   if(saveT){clearTimeout(saveT);saveT=null;}
   if(pendingSnapshot||saving)await salvar();
 }
-window.addEventListener("beforeunload",e=>{if(saveT||pendingSnapshot||saving){e.preventDefault();e.returnValue="";}});
-const cfgSaveT={};function salvarDoc(path,obj){clearTimeout(cfgSaveT[path]);setStatus("Alterações não salvas…");
-  const snap=clonar(obj);
-  cfgSaveT[path]=setTimeout(async()=>{if(!DB){setStatus("Modo sem armazenamento.");return;}try{await DB.doc(path).set(snap);setStatus("Cadastro salvo");}catch(e){setStatus("Erro ao salvar cadastro ("+(e.code||e.message)+")");}},600);}
+/* Cadastros: gravação com um pequeno atraso; o que está na fila aparece no aviso antes de sair */
+const cfgSaveT={},docsPendentes=new Map();
+function salvarDoc(path,obj){clearTimeout(cfgSaveT[path]);setStatus("Alterações não salvas…");
+  docsPendentes.set(path,clonar(obj));
+  cfgSaveT[path]=setTimeout(()=>gravarDoc(path),600);}
+async function gravarDoc(path){clearTimeout(cfgSaveT[path]);const snap=docsPendentes.get(path);if(snap===undefined)return;
+  if(!DB){setStatus("Modo sem armazenamento.");return;}
+  try{await DB.doc(path).set(snap);if(docsPendentes.get(path)===snap)docsPendentes.delete(path);setStatus("Cadastro salvo");}
+  catch(e){setStatus("Erro ao salvar cadastro ("+(e.code||e.message)+")");}}
+const flushDocs=()=>Promise.all([...docsPendentes.keys()].map(gravarDoc));
 async function carregarCadastro(){if(!DB)return;
-  try{const s=await DB.doc("config/supervisao").get();if(s.exists)cfg={...structuredClone(DEF_CFG),...s.data()};}catch(e){}
-  try{const q=await DB.collection("contratos").get();contratos=q.docs.map(d=>({...d.data(),id:d.id}));}catch(e){}
-  try{const q=await DB.collection("financeiro").get();FIN={};for(const d of q.docs)FIN[d.id]=d.data();}catch(e){}
-  try{const s=await DB.doc("config/comuns").get();if(s.exists)comuns={lote:{},contratos:{},...s.data()};else if(await preencherComuns(false))salvarComuns();}catch(e){}}
+  const falhas=[];const falhou=nome=>e=>{falhas.push(nome);console.warn(nome,e);};
+  try{const s=await DB.doc("config/supervisao").get();if(s.exists)cfg={...structuredClone(DEF_CFG),...s.data()};}catch(e){falhou("supervisão")(e);}
+  try{const q=await DB.collection("contratos").get();contratos=q.docs.map(d=>({...d.data(),id:d.id}));}catch(e){falhou("contratos")(e);}
+  await carregarLogos();
+  try{const q=await DB.collection("financeiro").get();FIN={};for(const d of q.docs)FIN[d.id]=d.data();}catch(e){falhou("planilhas financeiras")(e);}
+  try{const s=await DB.doc("config/comuns").get();if(s.exists)comuns={lote:{},contratos:{},...s.data()};else if(await preencherComuns(false))salvarComuns();}catch(e){falhou("áreas comuns")(e);}
+  try{const s=await DB.doc("config/empenhos").get();EMPS=s.exists?s.data():null;}catch(e){falhou("empenhos")(e);}
+  if(falhas.length)toast(`Não foi possível ler: ${falhas.join(", ")}. Recarregue a página antes de editar.`,"err");}
 /* Preenche as áreas comuns vazias com as imagens já enviadas nos relatórios salvos (o mais recente primeiro) */
 async function preencherComuns(sobrescrever){if(!DB)return 0;let n=0;
   let docs=[];try{docs=(await DB.collection("relatorios").get()).docs.map(d=>d.data()).filter(r=>r&&r.ym&&r.sec).sort((a,b)=>b.ym.localeCompare(a.ym));}catch(e){return 0;}
@@ -850,10 +904,12 @@ async function preencherComuns(sobrescrever){if(!DB)return 0;let n=0;
     for(const cid of alvos){const atual=comumObj(d,cid,false);if(atual.imagens&&atual.imagens.length&&!sobrescrever)continue;
       for(const r of docs){const k=d.usos[r.prod];const ims=k&&r.sec[cid]?.[k]?.imagens;if(ims&&ims.length){comumObj(d,cid,true).imagens=ims.map(im=>({...im}));n++;break;}}}}
   return n;}
-async function carregarRel(){const prod=cur.prod,ym=cur.ym;let r=null;
+let cargaRel=0;
+async function carregarRel(){const prod=cur.prod,ym=cur.ym,carga=++cargaRel;let r=null;
   if(DB){try{const s=await DB.doc(`relatorios/${prod}_${ym}`).get();if(s.exists)r=JSON.parse(JSON.stringify(s.data()));}catch(e){toast("Não foi possível ler o relatório salvo.");}}
   if(!r){const ant=await ultimoAnterior(prod,ym);
     if(ant)r={prod,ym,sec:montarCopia(ant.data,ant.ym,ym,false),inc:ant.data.inc??null,paginas:"",origem:ant.ym,novo:true};}
+  if(carga!==cargaRel)return; // outro mês ou produto foi escolhido enquanto este carregava
   rel=r||{prod,ym,sec:{},inc:null,paginas:""};rel.prod=prod;rel.ym=ym;}
 
 /* ============ Imagens ============ */
@@ -921,7 +977,8 @@ function somarServicos(scope,novas){const v=sv(scope,"servicos",true);const atua
   for(const t of novas){const k=normT(t);if(!k||vistos.has(k))continue;vistos.add(k);add.push(t);}
   if(add.length){v.lista=atuais.concat(add).join("\n");changed();const ta=document.getElementById(`l-${scope}-servicos`);if(ta){ta.value=v.lista;ta.dispatchEvent(new Event("input",{bubbles:true}));}}
   return add;}
-async function enviarImagens(files,onEach,onAtiv,onDone){if(!ASSETS){toast("Envio de imagens indisponível neste modo.");return;}
+function enviarImagens(...args){return comTarefa("Envio de imagens em andamento.",()=>enviarArquivos(...args));}
+async function enviarArquivos(files,onEach,onAtiv,onDone){if(!ASSETS){toast("Envio de imagens indisponível neste modo.");return;}
   let n=0,adicionadas=0;const lista=[...files].filter(f=>/^image\//.test(f.type)||ehPdf(f));if(!lista.length){toast("Selecione imagens (PNG ou JPG) ou arquivos PDF.");return;}
   for(const f of lista){n++;
     try{if(ehPdf(f)){const ativ=[];let comTexto=false;const pags=await pdfParaImagens(f,(i,t)=>setStatus(`Convertendo ${f.name}: página ${i} de ${t}…`),onAtiv?its=>{if(its.length>5)comTexto=true;ativ.push(...atividadesPag(its));}:null);
@@ -955,16 +1012,18 @@ function renderNav(){const nav=document.getElementById("nav");nav.innerHTML="";
   nav.append(item(cur.view==="ger","ger","Gestor","Gerenciador de Relatórios",()=>irGerenciador()));
   nav.append(item(cur.view==="hist","hist","Medições","Histórico de medições",()=>irHistorico()));
   nav.append(item(cur.view==="prat","prat","Prateleira","Prateleira & Empenho",()=>irPrateleira()));
-  nav.append(h("div",{class:"grp"},"Produtos"));
-  for(const p of ORDEM)nav.append(item(cur.view==="prod"&&cur.prod===p,"doc","RT-"+p,PROD[p].nome,()=>irProd(p)));
+  nav.append(h("div",{class:"grp"},"Relatórios"));
+  nav.append(item(cur.view==="produtos"||cur.view==="prod","doc",cur.view==="prod"?"RT-"+cur.prod:"RTs","Produtos",()=>irProdutos()));
   nav.append(h("div",{class:"grp"},"Geral"));
   nav.append(item(cur.view==="comuns","comum","Comum","Áreas comuns",async()=>{await flushSave();cur.view="comuns";LS.set("rt.view","comuns");render();}));
-  nav.append(item(cur.view==="cad","cad","CAD","Cadastro de contratos",async()=>{await flushSave();cur.view="cad";LS.set("rt.view","cad");render();}));
+  nav.append(item(cur.view==="cad"||cur.view==="contrato","cad","CT","Contratos",async()=>{await flushSave();cur.view="cad";LS.set("rt.view","cad");render();}));
   const n=numRel(cur.ym);document.getElementById("numInfo").textContent=`${n}º relatório · ${MESES[ymParts(cur.ym).m-1]}/${ymParts(cur.ym).y}`;if(window.__rtSyncMonthUI)window.__rtSyncMonthUI();}
+async function irProdutos(){await flushSave();cur.view="produtos";LS.set("rt.view","produtos");render();}
 async function irProd(p){await flushSave();cur.view="prod";cur.prod=p;cur.tab="abertura";LS.set("rt.prod",p);LS.set("rt.view","prod");await carregarRel();render();}
-async function render(){renderNav();const v=document.getElementById("view");v.innerHTML="";
+async function render(){renderNav();renderTrilha();const v=document.getElementById("view");v.innerHTML="";
   if(!dbReady)v.append(h("div",{class:"banner"},"Armazenamento local ainda inicializando… recarregue a página se o aviso persistir."));
-  if(cur.view==="home")renderHome(v);else if(cur.view==="ger")renderGerenciador(v);else if(cur.view==="hist")renderHistorico(v);else if(cur.view==="prat")renderPrateleira(v);else if(cur.view==="cad")renderCadastro(v);else if(cur.view==="comuns")renderComuns(v);else renderProd(v);}
+  if(cur.view==="home")renderHome(v);else if(cur.view==="produtos")renderProdutos(v);else if(cur.view==="ger")renderGerenciador(v);else if(cur.view==="hist")renderHistorico(v);else if(cur.view==="prat")renderPrateleira(v);else if(cur.view==="cad")renderCadastro(v);else if(cur.view==="contrato")renderContrato(v);else if(cur.view==="comuns")renderComuns(v);else renderProd(v);
+  guardarRota();}
 
 /* Contagem rápida de imagens sem precisar rodar build(rel) completo a cada clique */
 function contarImagensRel(r){
@@ -992,13 +1051,14 @@ function preencherChecks(){const list=verificar(rel);checksBox.innerHTML="";
   const sv_=document.getElementById("stVer"),sp=document.getElementById("stPill");if(sv_){sv_.textContent=String(list.length);sp.textContent=er?`${er} erro(s)`:av?"só avisos":"ok";sp.className="pill"+(er?" bad":av?" mid":"");}
   if(!list.length){checksBox.append(h("div",{class:"okline"},"Nenhuma inconsistência encontrada."));return;}
   for(const x of list.sort((a,b)=>a.nivel===b.nivel?0:a.nivel==="erro"?-1:1)){const a=x.alvo;
-    checksBox.append(h(a?"button":"div",{class:"ck "+x.nivel+(a?" ir":""),title:a?(a.view==="cad"?"Abrir no Cadastro":"Ir para o tópico"):null,onclick:a?()=>irAviso(a):null},h("b",null,x.nivel),h("div",null,h("span",{class:"hint"},x.onde+" · "),x.msg)));}}
+    checksBox.append(h(a?"button":"div",{class:"ck "+x.nivel+(a?" ir":""),title:a?(a.view==="cad"?"Abrir o contrato":"Ir para o tópico"):null,onclick:a?()=>irAviso(a):null},h("b",null,x.nivel),h("div",null,h("span",{class:"hint"},x.onde+" · "),x.msg)));}}
 /* Clique no aviso: abre a aba (ou o Cadastro) e rola até o tópico */
-function irAviso(a){if(a.view==="cad"){cur.view="cad";LS.set("rt.view","cad");render();requestAnimationFrame(()=>{const el=document.getElementById("cad-"+a.id);if(el){el.scrollIntoView({behavior:"smooth",block:"start"});el.classList.add("realce");setTimeout(()=>el.classList.remove("realce"),1800);}});return;}
+function irAviso(a){if(a.view==="cad"){const c=cById(a.id);if(c)abrirContrato(c);else{cur.view="cad";LS.set("rt.view","cad");render();}return;}
   cur.tab=a.tab;render();requestAnimationFrame(()=>{const el=document.getElementById(`sec-${a.scope}-${a.k}`)||document.querySelector(".tabs");if(!el)return;
     el.scrollIntoView({behavior:"smooth",block:"start"});el.classList.add("realce");setTimeout(()=>el.classList.remove("realce"),1800);});}
 
-async function automatizarRT08B(files){
+function automatizarRT08B(files){return comTarefa("Preenchimento dos modelos do RT-08B em andamento.",()=>preencherRT08B(files));}
+async function preencherRT08B(files){
   try{
     setStatus("Preenchendo modelos 437 e 438 do Produto 8B…");
     toast("Preenchendo Modelo 437 e Modelo 438 com as planilhas do ICM Web…");
@@ -1038,7 +1098,7 @@ function renderProd(v){const P=PROD[cur.prod];const cx=ctxBase(rel);const cs=inc
       cur.prod==="08B"?h("button",{class:"btn primary",title:"Preenche os seus modelos (Modelo 437.xlsx e Modelo 438.xlsx) com as planilhas do ICM Web em Produto 8B\\Preenchidos sem alterar o layout",onclick:()=>automatizarRT08B()},"\u26A1 Preencher Modelos 8B (ICM Web)"):null,
       cur.prod==="08B"?h("button",{class:"btn",title:"Enviar uma nova planilha baixada do ICM Web (.xlsx) e preencher Modelo 437 e Modelo 438",onclick:()=>inpIcm8b&&inpIcm8b.click()},"\uD83D\uDCE4 Enviar Planilha ICM Web"):null,
       inpIcm8b,
-      h("button",{class:"btn",onclick:()=>window.abrirConectorSEI&&window.abrirConectorSEI({prod:cur.prod,ym:cur.ym,contratoNum:cById(cur.tab)?numContrato(cById(cur.tab).numero):"",scope:cById(cur.tab)?cur.tab:null})},"Buscar no SEI"),
+      h("button",{class:"btn",onclick:()=>irProdutos()},"\u2190 Todos os produtos"),
       h("button",{class:"btn",onclick:()=>pedirCopia(v)},"Trazer do mês anterior"),
       h("button",{class:"btn primary",onclick:()=>exportar("docx")},"Exportar Word"),
       h("button",{class:"btn primary",onclick:()=>exportar("pdf")},"Exportar PDF")));
@@ -1074,8 +1134,7 @@ function renderProd(v){const P=PROD[cur.prod];const cx=ctxBase(rel);const cs=inc
   else if(cur.tab==="encerramento")for(const s of encerramentoSecs(cur.prod))body.append(secEditor("geral",s,cx));
   else{const c=cById(cur.tab);const cxc=ctxC(cx,c);
     body.append(h("div",{class:"row",style:"align-items:center;justify-content:space-between;gap:10px"},
-      h("div",{class:"hint",style:"flex:1 1 auto"},`${c.empresa} · ${c.rodovia||"BR-230/PA"} · km ${fmt2(c.kmIni)} a ${fmt2(c.kmFim)} (${fmt2(extensao(c))} km) · SNV ${c.snvIni||"?"} a ${c.snvFim||"?"} · ${fmtData(c.inicio)||"?"} a ${fmtData(c.termino)||"?"}`),
-      h("button",{class:"btn small primary",style:"flex:0 0 auto",onclick:()=>window.abrirConectorSEI&&window.abrirConectorSEI({prod:cur.prod,ym:cur.ym,contratoNum:numContrato(c.numero),scope:c.id})},`SEI: Buscar ${c.numero} p/ RT-${cur.prod}`)));
+      h("div",{class:"hint",style:"flex:1 1 auto"},`${c.empresa} · ${c.rodovia||"BR-230/PA"} · km ${fmt2(c.kmIni)} a ${fmt2(c.kmFim)} (${fmt2(extensao(c))} km) · SNV ${c.snvIni||"?"} a ${c.snvFim||"?"} · ${fmtData(c.inicio)||"?"} a ${fmtData(c.termino)||"?"}`)));
     if(temSei(cur.prod)){const on=semSei(rel,c.id);
       const ck=h("input",{type:"checkbox",id:"semSei-"+c.id,checked:on,onchange:e=>{rel.semSei=rel.semSei||{};if(e.target.checked)rel.semSei[c.id]=true;else delete rel.semSei[c.id];changed();render();}});
       body.append(h("div",{class:"row",style:"align-items:center;gap:8px"},h("label",{class:"chip",style:"flex:0 0 auto",title:"A medição deste contrato ainda não está no SEI neste mês"},ck,"Medição não disponível no SEI")));
@@ -1128,8 +1187,8 @@ function editorGrade(rows0,onChange,num=[]){let rows=(rows0&&rows0.length?rows0:
   const draw=()=>{wrap.innerHTML="";const m=nc();
     const tb=h("table",{class:"t ge"},h("tbody",null,rows.map((r,i)=>h("tr",null,r.map((c,j)=>{const inp=h("input",{type:"text",value:c,"aria-label":`Linha ${i+1}, coluna ${j+1}`,class:num.includes(j)&&i>0?"num":null});
         inp.addEventListener("input",()=>{rows[i][j]=inp.value;emit();});return h(i===0?"th":"td",null,inp);}),
-      h("td",{class:"ga"},h("button",{class:"btn small",title:"Inserir linha abaixo","aria-label":`Inserir linha abaixo da linha ${i+1}`,onclick:()=>{rows.splice(i+1,0,Array(m).fill(""));emit();draw();}},"+"),
-        i>0?h("button",{class:"btn small danger",title:"Remover linha","aria-label":`Remover linha ${i+1}`,onclick:()=>{rows.splice(i,1);emit();draw();}},"×"):null)))));
+      h("td",{class:"ga"},h("button",{class:"btn small ico ico-mais",title:"Inserir linha abaixo","aria-label":`Inserir linha abaixo da linha ${i+1}`,onclick:()=>{rows.splice(i+1,0,Array(m).fill(""));emit();draw();}},"+"),
+        i>0?h("button",{class:"btn small danger ico ico-x",title:"Remover linha","aria-label":`Remover linha ${i+1}`,onclick:()=>{rows.splice(i,1);emit();draw();}},"×"):null)))));
     const cola=autoTA(h("textarea",{class:"mono",rows:3,"aria-label":"Colar do Excel",placeholder:"Cole aqui as células copiadas do Excel (a primeira linha é o cabeçalho) e clique em Substituir."}));
     const pane=h("div",{class:"wrap",hidden:true,style:"gap:6px"},cola,h("div",null,h("button",{class:"btn small primary",onclick:()=>{const nr=parseTSV(cola.value);if(nr.length){rows=nr;norm();emit();draw();}}},"Substituir a tabela pelo que foi colado")));
     wrap.append(h("div",{class:"tblwrap"},tb),h("div",{style:"display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"},
@@ -1572,9 +1631,10 @@ async function gerarPdfModelo(blocks,imgs){
 function campo(lab,id,val,on,o={}){const i=o.area?autoTA(h("textarea",{id,value:val??"",rows:o.rows||2})):h("input",{type:o.type||"text",id,value:val??"",step:o.step,placeholder:o.ph});
   i.addEventListener("input",()=>on(o.type==="number"?(i.value===""?"":parseFloat(i.value)):i.value));return h("div",{class:"field"},h("label",{class:"lbl",for:id},lab),i);}
 function renderCadastro(v){const salvaCfg=()=>salvarDoc("config/supervisao",cfg);
-  v.append(h("div",{class:"head"},h("div",null,h("div",{class:"rt"},"CADASTRO"),h("h1",null,"Supervisão e contratos"),h("div",{class:"sub"},"Os dados daqui alimentam todos os produtos: capa, km, SNV, prazos e tabelas automáticas."))));
-  v.append(cartaoFichas());
+  // Contratos em cartões primeiro; a conferência de fichas em andamento aparece no topo
+  if(FICHAS_PREVIA)v.append(secaoContratos(cartaoFichas()));else v.append(secaoContratos(),cartaoFichas());
   // Supervisão
+  v.append(h("h2",{style:"font-size:22px"},"Supervisão"),h("p",{class:"hint",style:"margin-top:-8px"},"Dados do consórcio usados na capa, nos índices e nas tabelas de todos os produtos."));
   const sup=h("div",{class:"cb"},
     h("div",{class:"row"},campo("Contrato de supervisão","c-sup",cfg.contratoSup,x=>{cfg.contratoSup=x;salvaCfg();}),campo("Sigla do consórcio","c-sig",cfg.sigla,x=>{cfg.sigla=x;salvaCfg();}),campo("Mês do 1º relatório","c-base",cfg.mesBase,x=>{cfg.mesBase=x;salvaCfg();renderNav();},{type:"month"})),
     campo("Nome completo do consórcio","c-cons",cfg.consorcio,x=>{cfg.consorcio=x;salvaCfg();}),
@@ -1597,43 +1657,16 @@ function renderCadastro(v){const salvaCfg=()=>salvarDoc("config/supervisao",cfg)
     exBox.append(h("p",{class:"hint"},"Linhas extras da tabela “Dados da empresa supervisora” do RT-06 (ex.: CNPJ, endereço, fiscal do contrato)."));
     ex.forEach((x,i)=>exBox.append(h("div",{class:"row",style:"align-items:end"},campo("Item",`ex-k-${i}`,x.k,y=>{x.k=y;salvaCfg();}),h("div",{style:"flex:2 1 240px"},campo("Informação",`ex-v-${i}`,x.v,y=>{x.v=y;salvaCfg();})),h("button",{class:"btn small danger",style:"flex:0 0 auto",onclick:()=>{ex.splice(i,1);salvaCfg();drawEx();}},"Remover"))));
     exBox.append(h("div",null,h("button",{class:"btn small",onclick:()=>{ex.push({k:"",v:""});salvaCfg();drawEx();}},"Adicionar linha")));};drawEx();
-  v.append(h("section",{class:"card"},h("div",{class:"ch"},h("h3",null,"Dados da supervisora (RT-06)")),exBox));
-  // Contratos
-  const lista=h("div",{class:"wrap",style:"gap:12px"});
-  v.append(h("div",{class:"head"},h("h2",{style:"font-size:22px"},"Contratos supervisionados"),h("button",{class:"btn primary",onclick:()=>{const c={id:"novo-"+Date.now(),numero:"",empresa:"",rodovia:"BR-230/PA",produtos:[]};contratos.push(c);desenhar();}},"Adicionar contrato")));
-  v.append(lista);
-  const desenhar=()=>{lista.innerHTML="";if(!contratos.length)lista.append(h("p",{class:"empty"},"Nenhum contrato cadastrado ainda. Use “Adicionar contrato”."));
-    for(const c of sortContratos(contratos))lista.append(cartaoContrato(c,desenhar));};desenhar();}
+  v.append(h("section",{class:"card"},h("div",{class:"ch"},h("h3",null,"Dados da supervisora (RT-06)")),exBox));}
 function logoEditor(salvaCfg){const box=h("div",{class:"row",style:"align-items:center"});const draw=()=>{box.innerHTML="";
   box.append(h("span",{class:"lbl",style:"flex:0 0 auto"},"Logotipo da capa"));
   if(cfg.logoId)box.append(imgMostra(cfg.logoId,cfg.logoUrl,{alt:"Logotipo",style:"max-height:48px;flex:0 0 auto;width:auto"}),h("button",{class:"btn small danger",style:"flex:0 0 auto",onclick:()=>{cfg.logoId=null;salvaCfg();draw();}},"Remover"));
   const inp=h("input",{type:"file",accept:"image/*",hidden:true,onchange:async e=>{await enviarImagens(e.target.files,im=>{cfg.logoId=im.id;cfg.logoUrl=im.url;salvaCfg();draw();});}});
   box.append(h("button",{class:"btn small",style:"flex:0 0 auto",onclick:()=>inp.click()},cfg.logoId?"Trocar":"Enviar logotipo"),inp);};draw();return box;}
-function extrasEditor(c,salva){const box=h("details",null);const draw=()=>{box.innerHTML="";const ex=c.extras=c.extras||[];
-  box.append(h("summary",{class:"lbl",style:"cursor:pointer"},`Outros dados do contrato (${ex.length}) – CNPJ, processo, fiscal…`));
-  ex.forEach((x,i)=>box.append(h("div",{class:"row",style:"align-items:end;margin-top:8px"},campo("Item",`cx-k-${c.id}-${i}`,x.k,y=>{x.k=y;salva();}),h("div",{style:"flex:2 1 220px"},campo("Informação",`cx-v-${c.id}-${i}`,x.v,y=>{x.v=y;salva();})),h("button",{class:"btn small danger",style:"flex:0 0 auto",onclick:()=>{ex.splice(i,1);salva();draw();box.open=true;}},"Remover"))));
+function extrasEditor(c,salva,oculta){const box=h("details",null);const draw=()=>{box.innerHTML="";const ex=c.extras=c.extras||[];
+  box.append(h("summary",{class:"lbl",style:"cursor:pointer"},`Outros dados do contrato (${ex.filter(x=>!oculta?.(x)).length}) – CNPJ, processo${oculta?"":", fiscal"}…`));
+  ex.forEach((x,i)=>oculta?.(x)||box.append(h("div",{class:"row",style:"align-items:end;margin-top:8px"},campo("Item",`cx-k-${c.id}-${i}`,x.k,y=>{x.k=y;salva();}),h("div",{style:"flex:2 1 220px"},campo("Informação",`cx-v-${c.id}-${i}`,x.v,y=>{x.v=y;salva();})),h("button",{class:"btn small danger",style:"flex:0 0 auto",onclick:()=>{ex.splice(i,1);salva();draw();box.open=true;}},"Remover"))));
   box.append(h("div",{style:"margin-top:8px"},h("button",{class:"btn small",onclick:()=>{ex.push({k:"",v:""});salva();draw();box.open=true;}},"Adicionar item")));};draw();return box;}
-function cartaoContrato(c,redraw){const salva=()=>{if(!c.numero)return;const novoId=idDe(c.numero);
-    if(c.id!==novoId&&c.id.startsWith("novo-")){c.id=novoId;}const{id,...dados}=c;salvarDoc("contratos/"+c.id,dados);};
-  const ext=h("span",{class:"tag"});const pz=h("span",{class:"tag"});const upd=()=>{ext.textContent=`extensão ${fmt2(extensao(c))||"?"} km`;pz.textContent=`prazo ${prazo(c)??"?"} dias`;};upd();
-  const confirmBox=h("div");
-  const card=h("section",{class:"ccard",id:"cad-"+c.id},
-    h("div",{class:"row",style:"align-items:center;justify-content:space-between"},h("h3",{style:"flex:1 1 auto"},(c.numero||"Novo contrato")+(c.empresa?" · "+c.empresa:"")),h("span",{class:"chips",style:"flex:0 0 auto"},ext,pz)),
-    h("div",{class:"grid2"},
-      campo("Nº do contrato","n-"+c.id,c.numero,x=>{c.numero=x;salva();}),campo("Empresa","e-"+c.id,c.empresa,x=>{c.empresa=x;salva();}),campo("Rodovia","r-"+c.id,c.rodovia,x=>{c.rodovia=x;salva();}),
-      campo("km inicial","ki-"+c.id,c.kmIni,x=>{c.kmIni=x;upd();salva();},{type:"number",step:"0.01"}),campo("km final","kf-"+c.id,c.kmFim,x=>{c.kmFim=x;upd();salva();},{type:"number",step:"0.01"}),
-      campo("SNV inicial","si-"+c.id,c.snvIni,x=>{c.snvIni=x;salva();}),campo("SNV final","sf-"+c.id,c.snvFim,x=>{c.snvFim=x;salva();}),
-      campo("Data de início","di-"+c.id,c.inicio,x=>{c.inicio=x;upd();salva();},{type:"date"}),campo("Data de término (com aditivos)","dt-"+c.id,c.termino,x=>{c.termino=x;upd();salva();},{type:"date"}),
-      campo("Valor PI (R$)","vp-"+c.id,c.valorPI,x=>{c.valorPI=x;salva();},{type:"number",step:"0.01"}),campo("Reajuste (R$)","vr-"+c.id,c.valorR,x=>{c.valorR=x;salva();},{type:"number",step:"0.01"})),
-    extrasEditor(c,salva),
-    h("div",{class:"field"},h("span",{class:"lbl"},"Aparece nos produtos"),h("div",{class:"chips"},ORDEM.map(p=>h("label",{class:"chip"},h("input",{type:"checkbox",checked:(c.produtos||[]).includes(p),onchange:e=>{c.produtos=(c.produtos||[]).filter(x=>x!==p);if(e.target.checked)c.produtos.push(p);salva();}}),"RT-"+p)))),
-    h("div",{class:"row",style:"justify-content:flex-end"},h("button",{class:"btn small danger",style:"flex:0 0 auto",onclick:()=>{confirmBox.innerHTML="";
-      confirmBox.append(h("div",{class:"confirm"},"Excluir este contrato do cadastro? Os relatórios já salvos mantêm o conteúdo, mas o contrato sai das listas.",
-        h("button",{class:"btn small danger",onclick:async()=>{contratos=contratos.filter(x=>x!==c);if(DB&&!c.id.startsWith("novo-")){try{await DB.doc("contratos/"+c.id).delete();}catch(e){toast("Não foi possível excluir.");}}redraw();}},"Excluir"),
-        h("button",{class:"btn small",onclick:()=>confirmBox.innerHTML=""},"Cancelar")));}},"Excluir contrato")),confirmBox);
-  return card;}
-
-
 /* ============ Importar fichas contratuais (PDF do SIAC) ============ */
 let FICHAS_PREVIA=null;
 async function lerFichas(files){const P=await carregarPdfJs();const ok=[],falhas=[];
@@ -1665,13 +1698,15 @@ function aplicarFichas(){const P=FICHAS_PREVIA;if(!P)return;let nC=0,nN=0;
       cfg.fichaSup=fi;salvarDoc("config/supervisao",cfg);nC++;continue;}
     let c=g.c;if(!c){c={id:idDe(fi.numero),numero:fi.numero,empresa:fi.empresa,rodovia:"BR-230/PA",produtos:["01"]};contratos.push(c);nN++;}else nC++;
     for(const it of g.itens){if(!it.marcado)continue;if(it.k.startsWith("x:")){const k=it.k.slice(2);const ex=c.extras=c.extras||[];const e=ex.find(x=>normT(x.k)===normT(k));if(e)e.v=it.valor;else ex.push({k,v:it.valor});}else c[it.k]=it.valor;}
+    if(c.ficha&&String(c.ficha.fiscalSubst||"")!==String(fi.fiscalSubst||""))delete c.fiscalSubst;
     c.ficha=fi;const{id,...dados}=c;salvarDoc("contratos/"+c.id,dados);}
   FICHAS_PREVIA=null;toast(`Fichas aplicadas: ${nC} atualizada(s)`+(nN?`, ${nN} contrato(s) novo(s) no cadastro (marque os produtos em que aparecem)`:"")+".");render();}
 function cartaoFichas(){const card=h("section",{class:"card"});const P=FICHAS_PREVIA;
   const inp=h("input",{type:"file",accept:".pdf,application/pdf",multiple:true,hidden:true,onchange:async e=>{const fs=[...e.target.files];e.target.value="";if(!fs.length)return;
     progresso("Lendo as fichas…");let r;try{r=await lerFichas(fs);}catch(err){progresso(null);toast("Não foi possível ler os PDFs: "+(err.message||err));return;}progresso(null);
     if(!r.ok.length){toast("Nenhuma ficha contratual reconhecida nos arquivos.");return;}
-    const vistos={};for(const fi of r.ok)vistos[numContrato(fi.numero)]=fi;
+    /* duas fichas do mesmo contrato: vale a emitida por último */
+    const vistos={};for(const fi of r.ok){const n=numContrato(fi.numero);if(!vistos[n]||String(fi.emitidaEm||"")>=String(vistos[n].emitidaEm||""))vistos[n]=fi;}
     FICHAS_PREVIA={grupos:Object.values(vistos).map(mudancasFicha),falhas:r.falhas};render();}});
   const fichas=[fichaSup(),...contratos.map(c=>c.ficha)].filter(Boolean);
   card.append(h("div",{class:"ch"},h("h3",null,"Fichas contratuais (SIAC)"),h("span",{class:"tag"},fichas.length?`${fichas.length} ficha(s) guardada(s)`:"nenhuma importada")));
@@ -1869,6 +1904,22 @@ function cartaoBolComuns(){const F=finPara(cur.ym);const card=h("section",{class
   if(F&&F.arquivosBol&&F.arquivosBol.length)cb.append(h("p",{class:"hint",style:"margin:0"},"Arquivos: "+F.arquivosBol.join(", ")));
   card.append(ch,cb);return card;}
 
+/* Empenhos fixos do SIAC: o arquivo empenhos_siac.json (na pasta do elaborador) é lido e guardado em config/empenhos.
+   Para atualizar quando saírem novos empenhos: trocar o arquivo e apertar o botão. */
+async function atualizarEmpenhosDoArquivo(){
+  try{const r=await fetch("/empenhos_siac.json?t="+Date.now());if(!r.ok)throw new Error("arquivo empenhos_siac.json não encontrado");const j=await r.json();
+    const contratos={};for(const[c,v]of Object.entries(j.contratos||{}))contratos[String(parseInt(c,10))]={saldoDoContrato:v.saldoDoContrato,ultimaAtualizacaoNoSiac:v.ultimaAtualizacaoNoSiac,total:v.total,empenhos:v.empenhos||[]};
+    EMPS={fonte:j.fonte||"",consultadoEm:j.consultadoEm||"",importadoEm:new Date().toISOString(),contratos};salvarDoc("config/empenhos",EMPS);
+    toast(`Empenhos do SIAC de ${fmtData(EMPS.consultadoEm)} guardados: ${Object.keys(contratos).length} contrato(s).`);changed();render();}
+  catch(e){toast("Não foi possível ler os empenhos: "+(e.message||e),"err");}}
+function cartaoEmpComuns(){const card=h("section",{class:"card"});const E=EMPS;
+  const ch=h("div",{class:"ch"},h("h3",null,"Empenhos do SIAC (fixos)"),h("span",{class:"tag"},E?`consulta de ${fmtData(E.consultadoEm)}`:"não guardados"));
+  const cb=h("div",{class:"cb"},h("p",{class:"hint",style:"margin:0"},"Os empenhos ficam guardados aqui e valem para qualquer mês, no lugar dos da planilha EMP. Quando saírem novos, troque o arquivo empenhos_siac.json (pasta do elaborador) e aperte o botão."),
+    h("div",{style:"margin-top:8px"},h("button",{class:"btn small",onclick:()=>atualizarEmpenhosDoArquivo()},E?"Atualizar do arquivo":"Guardar do arquivo")));
+  if(E&&E.contratos){const linhas=Object.entries(E.contratos).sort((a,b)=>a[0]-b[0]).map(([n,v])=>{const c=contratos.find(x=>numContrato(x.numero)===n);
+      return h("tr",null,h("td",null,n),h("td",null,c?c.empresa.split(" ")[0]:h("span",{style:"color:var(--warn)"},"fora do cadastro")),h("td",{class:"num"},String(v.empenhos.length)),h("td",{class:"num"},fmtR(v.saldoDoContrato)),h("td",null,v.ultimaAtualizacaoNoSiac||""));});
+    cb.append(h("div",{class:"tblwrap"},h("table",{class:"t"},h("thead",null,h("tr",null,["Contrato","Empresa","Empenhos","Saldo do contrato (R$)","Últ. atualização no SIAC"].map(x=>h("th",null,x)))),h("tbody",null,linhas))));}
+  card.append(ch,cb);return card;}
 /* Cartão separado: curva S e pluviômetro tirados dos PDFs de medição (RT-02) */
 function cartaoMedComuns(){const F=finPara(cur.ym);const card=h("section",{class:"card"});const quando=F&&F.medImportadoEm;
   const ch=h("div",{class:"ch"},h("h3",null,"Medições: curva S e controle pluviométrico (RT-02)"),h("span",{class:"tag"},quando?"importadas em "+dataHora(quando):"não importadas"));
@@ -1889,7 +1940,7 @@ function renderComuns(v){const cx=ctxBase(rel);
   const usos=d=>h("div",{class:"chips"},Object.keys(d.usos).map(p=>h("button",{class:"chip",title:"Abrir "+PROD[p].nome,onclick:()=>irProd(p)},"RT-"+p)));
   const sDe=d=>({k:d.k,t:d.t,img:d.img,legPad:d.legPad});
   const acc=(d,cid)=>({get:c=>comumObj(d,cid,c),save:salvarComuns,repetir:false});
-  v.append(cartaoFinComuns());v.append(cartaoCkComuns());v.append(cartaoBolComuns());v.append(cartaoMedComuns());
+  v.append(cartaoFinComuns());v.append(cartaoEmpComuns());v.append(cartaoCkComuns());v.append(cartaoBolComuns());v.append(cartaoMedComuns());
   v.append(h("h2",{class:"sec-t"},"Lote Único"));
   const g=h("div",{class:"cgrid"});v.append(g);
   for(const d of COMUNS.filter(x=>x.nivel==="lote"))g.append(h("section",{class:"card"},h("div",{class:"ch"},h("h3",null,d.t),h("span",{class:"tag"},"1 para todos")),
@@ -1919,14 +1970,20 @@ async function irMes(novoYm){
   const mes=document.getElementById("mes");
   const hoje=new Date();const padrao=`${hoje.getFullYear()}-${String(hoje.getMonth()+1).padStart(2,"0")}`;
   cur.ym=LS.get("rt.ym")||ymAdd(padrao,-1);cur.prod=LS.get("rt.prod")||"01";if(!PROD[cur.prod])cur.prod="01";cur.view="home";
+  const rota=lerRota(); // ao atualizar, a pessoa continua na mesma página, mês e aba
+  if(rota){cur.ym=rota.ym;if(PROD[rota.prod])cur.prod=rota.prod;cur.tab=rota.tab||"abertura";}
   document.querySelector(".brand")?.addEventListener("click",()=>irHome());
   const brEl=document.querySelector(".brand");if(brEl)brEl.style.cursor="pointer";
   mes.value=cur.ym;
   mes.addEventListener("change",()=>{const v=mes.value;irMes(v);});
-  rel={prod:cur.prod,ym:cur.ym,sec:{},inc:null,paginas:""};render();
+  rel={prod:cur.prod,ym:cur.ym,sec:{},inc:null,paginas:""};if(!rota||rota.view==="home")render();
   const cl=window.claude;
   if(cl&&cl.use){[DB,ASSETS,DL]=await Promise.all([cl.use("db"),cl.use("assets"),cl.use("downloads")].map(p=>p.catch(()=>null)));}
-  dbReady=!!DB;await carregarCadastro();await carregarRel();render();
+  dbReady=!!DB;await carregarCadastro();
+  // Ao abrir (não ao atualizar), o app vai para a medição em montagem, gravada no cadastro e válida em qualquer computador.
+  if(!rota&&/^\d{4}-\d{2}$/.test(cfg.mesTrabalho||"")){cur.ym=cfg.mesTrabalho;LS.set("rt.ym",cur.ym);mes.value=cur.ym;window.__rtSyncMonthUI?.();}
+  window.__rtSyncMonthUI?.();
+  await carregarRel();abrirRota(rota);
   if(DB)setStatus("Conectado");
 })();
 

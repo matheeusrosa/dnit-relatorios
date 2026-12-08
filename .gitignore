@@ -7,15 +7,35 @@ __pycache__/
 *.db-wal
 *.db-shm
 *.db-journal
+elaborador-relatorios/data_local/backups/
 ~$*
 
 # Segredos: NUNCA enviar
-# (perfil do navegador guarda a sessao de login do SEI)
-sei_profile/
-sei_downloads/
 .env
 .env.*
 .claude/
 
 Thumbs.db
 .DS_Store
+
+# Arquivos das medicoes copiados do servidor: ficam so no OneDrive
+Medições/
+
+# Fotos pessoais (18 GB) e textos lidos delas: NUNCA enviar.
+# Do "fotos BR-230" entram no Git so o plano e o codigo do leitor.
+fotos BR-230/*
+!fotos BR-230/PLANO.md
+!fotos BR-230/_leitor/
+fotos BR-230/_leitor/*
+!fotos BR-230/_leitor/*.ps1
+!fotos BR-230/_leitor/*.py
+!fotos BR-230/_leitor/index.html
+
+# Fora do Elaborador: ficam so no OneDrive
+SITE NATHÁLIA/
+simplifica-mais.zip
+fotos BR-230/
+ARTs/
+Fichas Contratuais/
+Prints_empenhos_SIAC_*.pdf
+Logo_DNIT*.svg

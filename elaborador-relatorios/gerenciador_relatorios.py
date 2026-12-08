@@ -3,29 +3,32 @@
 Motor do Gerenciador de Relatórios (Estilo GitHub Activity & Matriz de Produtos)
 para o Elaborador / Gerenciador de Relatórios RT (Contrato 02 00393/2022 - UL Altamira).
 
-Vasculha de forma ultra-rápida (< 0.4s) e unifica:
+Vasculha (leva alguns segundos; o resultado fica guardado) e unifica:
   1. Relatórios Mensais por Produto (`09 - RELATÓRIO MENSAL - ATM/PRODUTO ...`):
      - Mensais Recorrentes: RT-01, RT-02, RT-05A, RT-05B, RT-06, RT-07, RT-08A, RT-08B
      - Produtos Especializados / Por Demanda: RT-09, RT-13, RT-14A, RT-14C, RT-14D, RT-14E, RT-15C, RT-17B, RT-17C, RT-17D, RT-18A
-  2. Pacotes Finais de Medição (`RELÁTORIOS PRONTOS PARA ENTREGA/1ª MP .. 51ª MP`)
+  2. Pacotes Finais de Medição (`RELÁTORIOS PRONTOS PARA ENTREGA/1ª MP em diante`)
   3. Relatórios Semanais da UL (`01 - RELATÓRIO SEMANAL/00_2022 .. 00_2026`)
   4. Planilhas Preenchidas do ICMNP (`Produto 8B/Preenchidos`)
   5. Rascunhos e Relatórios Salvos no Banco Local do Elaborador (`data_local/rt_local.db`)
 
 Gera:
-  - `heatmap_dias`: mapa `YYYY-MM-DD` -> `{count, items}` para o Gráfico de Contribuições estilo GitHub
-  - `matriz_competencias`: grade das medições `1ª` (`2022-08`) até `51ª` (`2026-10`) × todos os tipos de relatório,
-    indicando para cada célula o status (`entregue`, `pronto`, `rascunho`, `planilha`, `pendente`), arquivos `.docx`, `.pdf`, `.xlsx`, `.rar`
-  - `catalogo_tipos`: resumo completo por tipo de relatório (total feitos, com PDF, com Word, última atualização, cobertura)
-  - `timeline_recentes`: feed estilo "GitHub Commits / Activity" dos últimos relatórios criados ou modificados
+  - `arquivos`: cada arquivo encontrado, uma única vez (a tela monta o mapa de dias estilo GitHub)
+  - `competencias`: grade das medições (1ª = `2022-08`) até o último mês encerrado × todos os tipos,
+    com o status de cada célula (`entregue`, `completo`, `parcial`, `rascunho`, `pendente`)
+  - `catalogo`: resumo por tipo de relatório (total feitos, com PDF, com Word, última atualização, cobertura)
+  - `rascunhos`: relatórios salvos no banco local do Elaborador
 """
 
 import datetime
 import json
+import os
 import re
 import sqlite3
+import threading
 import time
 import unicodedata
+from functools import lru_cache
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -90,11 +93,15 @@ SKIP_SUBDIRS = {
 }
 
 _CACHE = {"ts": 0.0, "data": None}
+_TRAVA = threading.Lock()
+VALIDADE_INDICE_S = 120
 
 
+@lru_cache(maxsize=8192)
 def _norm(txt: str) -> str:
-    s = unicodedata.normalize("NFD", str(txt or ""))
-    s = "".join(c for c in s if unicodedata.category(c) != "Mn")
+    s = str(txt or "")
+    if not s.isascii():
+        s = "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn")
     return s.upper().strip()
 
 
@@ -113,7 +120,19 @@ def med_from_ym(ym: str) -> int:
         return 0
 
 
-def infer_ym_and_med(fname: str, parent_str: str, mtime_dt: datetime.datetime) -> tuple[str | None, int | None]:
+# Nomes de mês do mais longo para o mais curto, com as expressões já compiladas
+_MESES_RE = [
+    (
+        num,
+        re.compile(rf"(?:^|[^A-Z]){tok}[\s._/-]*(202[2-7]|\d{{2}})(?:[^0-9]|$)"),  # AGO-22, AGOSTO - 2025
+        re.compile(rf"(?:^|[^A-Z]){tok}(?:[^A-Z]|$)"),                            # mês sozinho
+    )
+    for tok, num in sorted(MESES_MAP.items(), key=lambda x: -len(x[0]))
+]
+
+
+@lru_cache(maxsize=16384)
+def infer_ym_and_med(fname: str, parent_str: str) -> tuple[str | None, int | None]:
     """Extrai (YYYY-MM, num_medicao) do nome do arquivo ou de sua pasta pai."""
     u = _norm(fname)
     up = _norm(parent_str)
@@ -125,10 +144,8 @@ def infer_ym_and_med(fname: str, parent_str: str, mtime_dt: datetime.datetime) -
         folder_year = int(my.group(1))
 
     # 2. Tenta detectar mês + ano no nome do arquivo (ex.: AGO-22, MAIO-23, JUNHO_26, Abril - 2025, 08-22)
-    for m_tok, m_num in sorted(MESES_MAP.items(), key=lambda x: -len(x[0])):
-        # Ex: AGO-22, AGO.22, AGO_22, AGO 22, AGOSTO 2023, AGOSTO - 2025
-        pat = rf"(?:^|[^A-Z]){m_tok}[\s._/-]*(202[2-7]|\d{{2}})(?:[^0-9]|$)"
-        m_match = re.search(pat, u)
+    for m_num, com_ano, sozinho in _MESES_RE:
+        m_match = com_ano.search(u)
         if m_match:
             yr_raw = int(m_match.group(1))
             yr = (2000 + yr_raw) if yr_raw < 100 else yr_raw
@@ -139,7 +156,7 @@ def infer_ym_and_med(fname: str, parent_str: str, mtime_dt: datetime.datetime) -
                     return ym, med
 
         # Se a pasta já tem o ano (ex: 00_2026/04_ABRIL ou arquivo com nome do mês dentro de 00_2024)
-        if folder_year and re.search(rf"(?:^|[^A-Z]){m_tok}(?:[^A-Z]|$)", u + " " + up):
+        if folder_year and sozinho.search(u + " " + up):
             ym = f"{folder_year:04d}-{m_num:02d}"
             med = med_from_ym(ym)
             if 1 <= med <= 60:
@@ -168,8 +185,8 @@ def infer_ym_and_med(fname: str, parent_str: str, mtime_dt: datetime.datetime) -
 
     # 5. Fallback para pasta com ano + mês na subpasta (ex: 00_2026/03_MARÇO)
     if folder_year:
-        for m_tok, m_num in sorted(MESES_MAP.items(), key=lambda x: -len(x[0])):
-            if re.search(rf"(?:^|[^A-Z]){m_tok}(?:[^A-Z]|$)", up):
+        for m_num, _, sozinho in _MESES_RE:
+            if sozinho.search(up):
                 ym = f"{folder_year:04d}-{m_num:02d}"
                 med = med_from_ym(ym)
                 if 1 <= med <= 60:
@@ -191,47 +208,89 @@ def infer_prod_from_delivery_file(fname: str, rel_path: str) -> str | None:
 
 
 def scan_gerenciador(register_file_fn=None, force: bool = False) -> dict:
-    now_ts = time.time()
-    if not force and _CACHE["data"] is not None and (now_ts - _CACHE["ts"] < 15.0):
-        return _CACHE["data"]
+    """Índice dos relatórios. Vasculhar o OneDrive leva segundos, então responde com o índice
+    guardado e, se ele estiver velho, atualiza em segundo plano. force=True espera a leitura nova."""
+    if force or _CACHE["data"] is None:
+        pedido = time.time()
+        with _TRAVA:
+            # outra chamada pode ter acabado de ler enquanto esta esperava a vez
+            if _CACHE["data"] is None or (force and _CACHE["ts"] < pedido):
+                return _vasculhar(register_file_fn)
+            return _CACHE["data"]
+    if time.time() - _CACHE["ts"] > VALIDADE_INDICE_S and not _TRAVA.locked():
+        threading.Thread(target=_atualizar, args=(register_file_fn,), daemon=True).start()
+    return _CACHE["data"]
 
-    t0 = time.time()
+
+def _atualizar(register_file_fn):
+    if not _TRAVA.acquire(blocking=False):
+        return
+    try:
+        _vasculhar(register_file_fn)
+    except Exception as e:
+        print("Gerenciador: falha ao atualizar o índice:", e)
+    finally:
+        _TRAVA.release()
+
+
+def _arquivos(pasta):
+    """Todos os arquivos abaixo da pasta. A data e o tamanho vêm da própria listagem, sem nova consulta."""
+    pilha = [str(pasta)]
+    while pilha:
+        try:
+            with os.scandir(pilha.pop()) as it:
+                itens = list(it)
+        except OSError:
+            continue
+        for item in itens:
+            if item.is_dir(follow_symlinks=False):
+                pilha.append(item.path)
+            elif item.is_file():
+                yield item
+
+
+def _extensao(nome: str) -> str:
+    return os.path.splitext(nome)[1].lower()
+
+
+def ultima_medicao(hoje: datetime.date, pacotes: dict) -> int:
+    """A matriz vai até o último mês encerrado (ou além, se já houver pacote de entrega), no máximo 60."""
+    fechada = med_from_ym(f"{hoje.year:04d}-{hoje.month:02d}") - 1
+    return min(60, max([fechada, 1, *(p["med"] for p in pacotes.values())]))
+
+
+def _vasculhar(register_file_fn=None) -> dict:
+    t0 = now_ts = time.time()
     arquivos_indexados = []
 
-    def add_file(fpath: Path, code: str, origem: str, is_entrega: bool = False):
+    def add_file(item, code: str, origem: str, is_entrega: bool = False):
         try:
-            st = fpath.stat()
-        except Exception:
+            st = item.stat()
+        except OSError:
             return
+        caminho = os.fspath(item)
+        nome = os.path.basename(caminho)
         mtime_dt = datetime.datetime.fromtimestamp(st.st_mtime)
-        day_iso = mtime_dt.strftime("%Y-%m-%d")
-        ym, med = infer_ym_and_med(fpath.name, str(fpath.parent), mtime_dt)
+        ym, med = infer_ym_and_med(nome, os.path.dirname(caminho))
         if not ym and mtime_dt.year >= 2022:
-            ym_guess = mtime_dt.strftime("%Y-%m")
+            ym_guess = f"{mtime_dt.year:04d}-{mtime_dt.month:02d}"
             med_guess = med_from_ym(ym_guess)
             if 1 <= med_guess <= 55:
                 ym, med = ym_guess, med_guess
 
-        fid = register_file_fn(fpath) if register_file_fn else ""
-        ext = fpath.suffix.lower().lstrip(".")
         arquivos_indexados.append({
-            "id": fid,
-            "name": fpath.name,
-            "path": str(fpath),
-            "folder": str(fpath.parent),
+            "id": register_file_fn(Path(caminho)) if register_file_fn else "",
+            "name": nome,
+            "path": caminho,
             "prod": code,
             "origem": origem,
             "is_entrega": is_entrega,
-            "ext": ext,
-            "size_kb": round(st.st_size / 1024, 1),
+            "ext": _extensao(nome).lstrip("."),
             "size_mb": round(st.st_size / (1024 * 1024), 2),
-            "mtime_iso": mtime_dt.strftime("%Y-%m-%d %H:%M"),
+            "day": mtime_dt.strftime("%Y-%m-%d"),
             "mtime_br": mtime_dt.strftime("%d/%m/%Y %H:%M"),
-            "day": day_iso,
             "ym": ym,
             "med": med,
-            "url": f"/api/onedrive/file?id={fid}" if fid else "",
-            "inline_url": f"/api/onedrive/file?id={fid}&inline=1" if fid else "",
         })
 
     # 1. Vasculha as pastas de cada Produto em 09 - RELATÓRIO MENSAL - ATM
@@ -245,21 +304,23 @@ def scan_gerenciador(register_file_fn=None, force: bool = False) -> dict:
             continue
 
         # Lê arquivos na raiz do produto + pastas 00_2022..00_2026 (pulando subpastas de fotos brutas)
-        for item in p_dir.iterdir():
-            if item.is_file() and not item.name.startswith("~$") and item.suffix.lower() in VALID_EXTS:
-                add_file(item, code, f"OneDrive · {tp['folder']}")
-            elif item.is_dir():
-                if _norm(item.name) in SKIP_SUBDIRS:
-                    continue
-                for subf in item.rglob("*"):
-                    if subf.is_file() and not subf.name.startswith("~$") and subf.suffix.lower() in VALID_EXTS:
-                        # Evita indexar centenas de fotos ou anexos soltos se não forem relatórios
-                        if code == "08B" and "ICM" in _norm(subf.name):
-                            add_file(subf, code, f"OneDrive · {tp['folder']}/{item.name}")
-                        elif subf.suffix.lower() in (".docx", ".doc", ".pdf", ".rar", ".zip"):
-                            add_file(subf, code, f"OneDrive · {tp['folder']}/{item.name}")
+        with os.scandir(p_dir) as it:
+            raiz = list(it)
+        for item in raiz:
+            if item.is_file():
+                if not item.name.startswith("~$") and _extensao(item.name) in VALID_EXTS:
+                    add_file(item, code, f"OneDrive · {tp['folder']}")
+            elif item.is_dir() and _norm(item.name) not in SKIP_SUBDIRS:
+                origem = f"OneDrive · {tp['folder']}/{item.name}"
+                for subf in _arquivos(item.path):
+                    ext = _extensao(subf.name)
+                    if subf.name.startswith("~$") or ext not in VALID_EXTS:
+                        continue
+                    # Evita indexar centenas de fotos ou anexos soltos se não forem relatórios
+                    if ext != ".xlsx" or (code == "08B" and "ICM" in _norm(subf.name)):
+                        add_file(subf, code, origem)
 
-    # 2. Vasculha RELÁTORIOS PRONTOS PARA ENTREGA (1ª MP .. 51ª MP)
+    # 2. Vasculha RELÁTORIOS PRONTOS PARA ENTREGA (1ª MP em diante)
     pacotes_entrega = {}
     if PRONTOS_ENTREGA_ROOT.exists():
         for d in sorted(PRONTOS_ENTREGA_ROOT.iterdir()):
@@ -270,28 +331,28 @@ def scan_gerenciador(register_file_fn=None, force: bool = False) -> dict:
                 continue
             med_n = int(m_mp.group(1))
             ym_mp = ym_from_med(med_n)
-            arqs_mp = [f for f in d.rglob("*") if f.is_file() and not f.name.startswith("~$") and f.suffix.lower() in VALID_EXTS]
+            arqs_mp = [f for f in _arquivos(d) if not f.name.startswith("~$") and _extensao(f.name) in VALID_EXTS]
             pacotes_entrega[ym_mp] = {
                 "med": med_n,
                 "ym": ym_mp,
                 "folder_name": d.name,
                 "folder_path": str(d),
                 "total_files": len(arqs_mp),
-                "has_rar": any(f.suffix.lower() in (".rar", ".zip") for f in arqs_mp),
+                "has_rar": any(_extensao(f.name) in (".rar", ".zip") for f in arqs_mp),
             }
             for ef in arqs_mp:
-                rel_p = str(ef.relative_to(d))
+                rel_p = os.path.relpath(ef.path, d)
                 p_code = infer_prod_from_delivery_file(ef.name, rel_p)
                 if p_code:
                     add_file(ef, p_code, f"Entrega Final · {d.name}", is_entrega=True)
-                elif ef.suffix.lower() in (".rar", ".zip"):
+                elif _extensao(ef.name) in (".rar", ".zip"):
                     # Pacote consolidado da medição (conta na atividade do dia e marca pacote entregue)
                     add_file(ef, "PACOTE", f"Pacote Consolidado · {d.name}", is_entrega=True)
 
     # 3. Vasculha 01 - RELATÓRIO SEMANAL (00_2022 .. 00_2026)
     if REL_SEMANAL_ROOT.exists():
-        for item in REL_SEMANAL_ROOT.rglob("*"):
-            if item.is_file() and not item.name.startswith("~$") and item.suffix.lower() in (".pdf", ".docx", ".doc"):
+        for item in _arquivos(REL_SEMANAL_ROOT):
+            if not item.name.startswith("~$") and _extensao(item.name) in (".pdf", ".docx", ".doc"):
                 add_file(item, "SEM", "OneDrive · Relatório Semanal")
 
     # 4. Vasculha Produto 8B/Preenchidos (planilhas 4 abas geradas pelo nosso motor)
@@ -304,87 +365,28 @@ def scan_gerenciador(register_file_fn=None, force: bool = False) -> dict:
     rascunhos_db = {}
     if RT_LOCAL_DB.exists():
         try:
-            con = sqlite3.connect(str(RT_LOCAL_DB))
-            con.row_factory = sqlite3.Row
-            rows = con.execute("SELECT path, data, updated_at FROM rt_docs WHERE path LIKE 'relatorios/%'").fetchall()
-            for r in rows:
-                p_str = r["path"]  # ex: relatorios/01_2026-06
+            con = sqlite3.connect(str(RT_LOCAL_DB), timeout=10)
+            try:
+                rows = con.execute("SELECT path, updated_at FROM rt_docs WHERE path LIKE 'relatorios/%'").fetchall()
+            finally:
+                con.close()
+            for p_str, upd_raw in rows:  # ex: relatorios/01_2026-06
                 m_k = re.match(r"^relatorios/([0-9A-Z]+)_(\d{4}-\d{2})$", p_str)
                 if not m_k:
                     continue
                 p_code, ym_k = m_k.group(1), m_k.group(2)
-                upd_raw = r["updated_at"] or ""
-                day_db = upd_raw[:10] if len(upd_raw) >= 10 else datetime.date.today().strftime("%Y-%m-%d")
+                upd_raw = upd_raw or ""
                 rascunhos_db[(p_code, ym_k)] = {
                     "prod": p_code,
                     "ym": ym_k,
+                    "med": med_from_ym(ym_k),
                     "updated_at": upd_raw,
-                    "day": day_db,
+                    "day": upd_raw[:10] if len(upd_raw) >= 10 else datetime.date.today().isoformat(),
                 }
-            con.close()
-        except Exception:
-            pass
+        except sqlite3.Error as e:
+            print("Gerenciador: não foi possível ler os rascunhos do banco local:", e)
 
-    # ==================== Monta o Heatmap Estilo GitHub (por dia YYYY-MM-DD) ====================
-    heatmap_dias = {}
-    for arq in arquivos_indexados:
-        d = arq["day"]
-        if not d:
-            continue
-        slot = heatmap_dias.setdefault(d, {"count": 0, "docx": 0, "pdf": 0, "xlsx": 0, "rar": 0, "prods": set(), "items": []})
-        slot["count"] += 1
-        ext = arq["ext"]
-        if ext in ("docx", "doc"):
-            slot["docx"] += 1
-        elif ext == "pdf":
-            slot["pdf"] += 1
-        elif ext in ("xlsx", "xls"):
-            slot["xlsx"] += 1
-        elif ext in ("rar", "zip"):
-            slot["rar"] += 1
-        slot["prods"].add(arq["prod"])
-        if len(slot["items"]) < 25:
-            slot["items"].append({
-                "name": arq["name"],
-                "prod": arq["prod"],
-                "ext": arq["ext"],
-                "ym": arq["ym"],
-                "med": arq["med"],
-                "origem": arq["origem"],
-                "size_mb": arq["size_mb"],
-                "mtime_br": arq["mtime_br"],
-                "url": arq["url"],
-                "inline_url": arq["inline_url"],
-                "path": arq["path"],
-                "folder": arq["folder"],
-            })
-
-    for (p_code, ym_k), rdb in rascunhos_db.items():
-        d = rdb["day"]
-        slot = heatmap_dias.setdefault(d, {"count": 0, "docx": 0, "pdf": 0, "xlsx": 0, "rar": 0, "prods": set(), "items": []})
-        slot["count"] += 1
-        slot["prods"].add(p_code)
-        if len(slot["items"]) < 25:
-            slot["items"].append({
-                "name": f"Rascunho Salvo no Elaborador (RT-{p_code} · {ym_k})",
-                "prod": p_code,
-                "ext": "db",
-                "ym": ym_k,
-                "med": med_from_ym(ym_k),
-                "origem": "Banco Local do Elaborador RT",
-                "size_mb": 0,
-                "mtime_br": rdb["updated_at"][:16].replace("T", " "),
-                "url": "",
-                "inline_url": "",
-                "path": "",
-                "folder": "",
-            })
-
-    # Converte sets para listas ordenadas no heatmap
-    for d, slot in heatmap_dias.items():
-        slot["prods"] = sorted(slot["prods"])
-
-    # ==================== Monta a Matriz de Competências (1ª a 51ª Medição × Tipos) ====================
+    # ==================== Monta a Matriz de Competências (medições × Tipos) ====================
     # Agrupa arquivos por (prod, ym)
     por_prod_ym: dict[tuple[str, str], list[dict]] = {}
     for arq in arquivos_indexados:
@@ -392,7 +394,8 @@ def scan_gerenciador(register_file_fn=None, force: bool = False) -> dict:
             por_prod_ym.setdefault((arq["prod"], arq["ym"]), []).append(arq)
 
     competencias = []
-    for med_n in range(1, 52):
+    total_recorrentes = sum(1 for tp in TIPOS_RELATORIO if tp["grupo"] == "Mensal Recorrente")
+    for med_n in range(1, ultima_medicao(datetime.date.today(), pacotes_entrega) + 1):
         ym = ym_from_med(med_n)
         y_int, m_int = map(int, ym.split("-"))
         pct_ent = pacotes_entrega.get(ym)
@@ -432,20 +435,6 @@ def scan_gerenciador(register_file_fn=None, force: bool = False) -> dict:
                 "has_xlsx": has_xlsx,
                 "has_db": has_db,
                 "has_entrega": has_entrega,
-                "files": [
-                    {
-                        "name": a["name"],
-                        "ext": a["ext"],
-                        "size_mb": a["size_mb"],
-                        "mtime_br": a["mtime_br"],
-                        "origem": a["origem"],
-                        "url": a["url"],
-                        "inline_url": a["inline_url"],
-                        "path": a["path"],
-                        "folder": a["folder"],
-                    }
-                    for a in sorted(arqs, key=lambda x: (x["ext"] != "pdf", x["name"]))
-                ],
             }
 
         competencias.append({
@@ -457,22 +446,25 @@ def scan_gerenciador(register_file_fn=None, force: bool = False) -> dict:
             "label_full": f"{MESES_NOMES_FULL[m_int - 1]} de {y_int}",
             "pacote_entrega": pct_ent,
             "prontos_recorrentes": prontos_recorrentes,
-            "total_recorrentes": 8,
-            "pct_recorrentes": round((prontos_recorrentes / 8) * 100),
+            "total_recorrentes": total_recorrentes,
+            "pct_recorrentes": round((prontos_recorrentes / total_recorrentes) * 100),
             "celulas": celulas,
         })
 
     # ==================== Resumo por Tipo de Relatório ====================
     catalogo_resumo = []
+    por_prod: dict[str, list[dict]] = {}
+    for arq in arquivos_indexados:
+        por_prod.setdefault(arq["prod"], []).append(arq)
     for tp in TIPOS_RELATORIO:
         c = tp["code"]
-        arqs_tp = [a for a in arquivos_indexados if a["prod"] == c]
+        arqs_tp = por_prod.get(c, [])
         yms_cobertos = sorted({a["ym"] for a in arqs_tp if a["ym"]} | {ym_k for (pc, ym_k) in rascunhos_db if pc == c})
         n_pdf = sum(1 for a in arqs_tp if a["ext"] == "pdf")
         n_docx = sum(1 for a in arqs_tp if a["ext"] in ("docx", "doc"))
         n_xlsx = sum(1 for a in arqs_tp if a["ext"] in ("xlsx", "xls"))
         n_db = sum(1 for (pc, _) in rascunhos_db if pc == c)
-        ult = max(arqs_tp, key=lambda x: x["mtime_iso"], default=None)
+        ult = max(arqs_tp, key=lambda x: (x["day"], x["mtime_br"]), default=None)
         pasta_fisica = str(REL_SEMANAL_ROOT if c == "SEM" else (REL_MENSAL_ROOT / tp["folder"]))
 
         catalogo_resumo.append({
@@ -490,17 +482,11 @@ def scan_gerenciador(register_file_fn=None, force: bool = False) -> dict:
             "ultima_data": ult["mtime_br"] if ult else None,
         })
 
-    # ==================== Timeline dos Últimos Relatórios Feitos/Atualizados ====================
-    timeline_recentes = sorted(
-        arquivos_indexados,
-        key=lambda x: x["mtime_iso"],
-        reverse=True,
-    )[:80]
-
     total_pdfs = sum(1 for a in arquivos_indexados if a["ext"] == "pdf")
     total_docxs = sum(1 for a in arquivos_indexados if a["ext"] in ("docx", "doc"))
     total_xlsxs = sum(1 for a in arquivos_indexados if a["ext"] in ("xlsx", "xls"))
-    anos_ativos = sorted({int(d[:4]) for d in heatmap_dias.keys() if d[:4].isdigit()})
+    dias = {a["day"] for a in arquivos_indexados} | {r["day"] for r in rascunhos_db.values()}
+    anos_ativos = sorted({int(d[:4]) for d in dias if d[:4].isdigit()})
 
     res = {
         "ok": True,
@@ -512,13 +498,14 @@ def scan_gerenciador(register_file_fn=None, force: bool = False) -> dict:
             "total_xlsxs": total_xlsxs,
             "total_rascunhos_db": len(rascunhos_db),
             "total_pacotes_mp": len(pacotes_entrega),
-            "dias_ativos": len(heatmap_dias),
+            "dias_ativos": len(dias),
             "anos_ativos": anos_ativos,
         },
         "catalogo": catalogo_resumo,
-        "heatmap": heatmap_dias,
         "competencias": competencias,
-        "timeline": timeline_recentes,
+        # cada arquivo vai uma única vez; a tela monta o mapa de dias e as listas por competência
+        "arquivos": [{k: v for k, v in a.items() if k not in ("day", "is_entrega")} for a in arquivos_indexados],
+        "rascunhos": list(rascunhos_db.values()),
     }
     _CACHE["ts"] = now_ts
     _CACHE["data"] = res

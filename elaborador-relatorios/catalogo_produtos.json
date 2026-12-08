@@ -1,0 +1,135 @@
+{
+  "atualizadoEm": "2026-11-29",
+  "observacoes": [
+    "Descrições, periodicidades e unidades conforme a lista de produtos do contrato. Campo vazio na lista = null.",
+    "A numeração dos itens segue a lista original (não há item 14)."
+  ],
+  "situacoes": {
+    "no_elaborador": "Já tem modelo no Elaborador, com exportação em Word e PDF.",
+    "pendente": "Falta trabalhar para automatizar.",
+    "nao_se_aplica": "Não é relatório."
+  },
+  "itens": [
+    {
+      "item": "01",
+      "produtos": [
+        { "codigo": "01", "descricao": "Coordenação-Geral", "periodicidade": "Mensal", "unidade": "Relatório", "situacao": "no_elaborador", "pastaOneDrive": "Relatório RT 01" }
+      ]
+    },
+    {
+      "item": "02",
+      "produtos": [
+        { "codigo": "02", "descricao": "Acompanhamento Técnico e Controle de Obras", "periodicidade": "Mensal", "unidade": "Relatório", "situacao": "no_elaborador", "pastaOneDrive": "PRODUTO RT 02" }
+      ]
+    },
+    {
+      "item": "03",
+      "produtos": [
+        { "codigo": "05A", "descricao": "Supervisão da Execução das Obras e Serviços de Conservação Integrantes das Ações de Manutenção em Rodovias Pavimentadas", "periodicidade": "Mensal", "unidade": "km", "situacao": "no_elaborador", "pastaOneDrive": "PRODUTO 5A" },
+        { "codigo": "05B", "descricao": "Supervisão da Execução das Obras e Serviços de Conservação Integrantes das Ações de Manutenção em Rodovias não Pavimentadas", "periodicidade": "Mensal", "unidade": "km", "situacao": "no_elaborador", "pastaOneDrive": "PRODUTO 5B" }
+      ]
+    },
+    {
+      "item": "04",
+      "produtos": [
+        { "codigo": "06", "descricao": "Supervisão da Execução dos Programas de Sinalização e Segurança Integrantes das Ações de Manutenção Rodoviária", "periodicidade": "Por Demanda", "unidade": "km", "situacao": "no_elaborador", "pastaOneDrive": "PRODUTO 6" }
+      ]
+    },
+    {
+      "item": "05",
+      "produtos": [
+        { "codigo": "07", "descricao": "Supervisão e Apoio à Fiscalização de Obras e Serviços de Reabilitação de OAE", "periodicidade": "Por Demanda", "unidade": "unid", "situacao": "no_elaborador", "pastaOneDrive": "PRODUTO 7" }
+      ]
+    },
+    {
+      "item": "06",
+      "produtos": [
+        { "codigo": "08A", "descricao": "Levantamento do Índice de Condição da Manutenção - ICM", "periodicidade": "Mensal", "unidade": "km", "situacao": "no_elaborador", "pastaOneDrive": "PRODUTO 8A" },
+        { "codigo": "08B", "descricao": "Levantamento do Índice de Condição da Manutenção - ICMNP", "periodicidade": "Mensal", "unidade": null, "situacao": "no_elaborador", "pastaOneDrive": "PRODUTO 8B" }
+      ]
+    },
+    {
+      "item": "07",
+      "produtos": [
+        { "codigo": "09", "descricao": "Levantamentos de Dados e Informações de Obras de Arte Especiais, Necessários e Suficientes para Elaboração de Anteprojeto de Reabilitação de OAE do PROARTE", "periodicidade": "Por Demanda", "unidade": "m2", "situacao": "pendente", "pastaOneDrive": "PRODUTO 9" }
+      ]
+    },
+    {
+      "item": "08",
+      "produtos": [
+        { "codigo": "12", "descricao": "Apoio e Assessoramento Especializado na Supervisão dos Empreendimentos de Manutenção Rodoviária - Consultor Especial", "periodicidade": "Por Demanda", "unidade": "UD1", "situacao": "pendente", "pastaOneDrive": null }
+      ]
+    },
+    {
+      "item": "09",
+      "produtos": [
+        { "codigo": "13", "descricao": "Realização de Levantamentos e Ensaios Adicionais", "periodicidade": "Por Demanda", "unidade": "UD2", "situacao": "pendente", "pastaOneDrive": "PRODUTO 13" }
+      ]
+    },
+    {
+      "item": "10",
+      "produtos": [
+        { "codigo": "14A", "descricao": "Inspeção Extraordinária de Emergência", "periodicidade": "Por Demanda", "unidade": "unid", "situacao": "pendente", "pastaOneDrive": "PRODUTO 14A" },
+        { "codigo": "14B", "descricao": "Supervisão e Apoio à Fiscalização de Obras de Passarelas", "periodicidade": null, "unidade": "unid", "situacao": "pendente", "pastaOneDrive": null },
+        { "codigo": "14C", "descricao": "Supervisão e Apoio à Fiscalização de Obras de Contenções", "periodicidade": null, "unidade": "unid", "situacao": "pendente", "pastaOneDrive": "PRODUTO 14C" },
+        { "codigo": "14D", "descricao": "Supervisão e Apoio à Fiscalização de Obras Geotécnicas", "periodicidade": null, "unidade": "unid", "situacao": "pendente", "pastaOneDrive": "PRODUTO 14D" },
+        { "codigo": "14E", "descricao": "Supervisão e Apoio à Fiscalização de Obras de Pontos Críticos e/ou Pontos Localizados e/ou de Emergência", "periodicidade": null, "unidade": "unid", "situacao": "pendente", "pastaOneDrive": "PRODUTO 14E" }
+      ]
+    },
+    {
+      "item": "11",
+      "produtos": [
+        { "codigo": "15A", "descricao": "Termo de Vistoria e Anteprojeto para Obras de Emergência", "periodicidade": "Por Demanda", "unidade": "unid", "situacao": "pendente", "pastaOneDrive": null },
+        { "codigo": "15B", "descricao": "Elaboração de Projetos Básico e Executivo de Obras de Passarelas", "periodicidade": null, "unidade": "unid", "situacao": "pendente", "pastaOneDrive": null },
+        { "codigo": "15C", "descricao": "Elaboração de Projetos Básico e Executivo de Obras de Contenções", "periodicidade": null, "unidade": "unid", "situacao": "pendente", "pastaOneDrive": "PRODUTO 15C" },
+        { "codigo": "15D", "descricao": "Elaboração de Projetos Básico e Executivo de Obras Geotécnicas", "periodicidade": null, "unidade": "unid", "situacao": "pendente", "pastaOneDrive": null },
+        { "codigo": "15E", "descricao": "Elaboração de Projetos Básico e Executivo de Pontos Críticos e/ou Pontos Localizados", "periodicidade": null, "unidade": "unid", "situacao": "pendente", "pastaOneDrive": null },
+        { "codigo": "15F", "descricao": "Elaboração de Projetos Básico e Executivo de Restauração e/ou Reconstrução", "periodicidade": null, "unidade": "km", "situacao": "pendente", "pastaOneDrive": null },
+        { "codigo": "15G", "descricao": "Elaboração de Projetos Básico e Executivo de Obras de Reabilitação de Arte Especiais", "periodicidade": null, "unidade": "m²", "situacao": "pendente", "pastaOneDrive": null },
+        { "codigo": "15H", "descricao": "Elaboração de Projetos Básico e Executivo de Fundação para Passarelas", "periodicidade": null, "unidade": "unid", "situacao": "pendente", "pastaOneDrive": null },
+        { "codigo": "15I", "descricao": "Atualização de Projeto Executivo de Sinalização do Programa BR Legal", "periodicidade": null, "unidade": "km", "situacao": "pendente", "pastaOneDrive": null },
+        { "codigo": "15J", "descricao": "Elaboração de Projetos Básico e Executivo de Sinalização do Programa BR Legal", "periodicidade": null, "unidade": "km", "situacao": "pendente", "pastaOneDrive": null }
+      ]
+    },
+    {
+      "item": "12",
+      "produtos": [
+        { "codigo": "16", "descricao": "Apoio à Fiscalização na Análise e Aceitação de Projetos Básico e Executivo do RDC Integrado", "periodicidade": "Por Demanda", "unidade": "unid", "situacao": "pendente", "pastaOneDrive": null }
+      ]
+    },
+    {
+      "item": "13",
+      "grupo": { "codigo": "17", "descricao": "Apoio à Fiscalização na Realização de Estudos e/ou Levantamentos para Projetos de Obras" },
+      "produtos": [
+        { "codigo": "17A", "descricao": "Estudos Hidrológicos", "periodicidade": "Por Demanda", "unidade": "unid", "situacao": "pendente", "pastaOneDrive": null },
+        { "codigo": "17B", "descricao": "Levantamentos Topográficos", "periodicidade": null, "unidade": "m²", "situacao": "pendente", "pastaOneDrive": "PRODUTO 17B" },
+        { "codigo": "17C", "descricao": "Levantamentos Topográficos em ponto Localizado/Crítico/OAE/OAC/Geotécnico/Contenção", "periodicidade": null, "unidade": "unid", "situacao": "pendente", "pastaOneDrive": "PRODUTO 17C" },
+        { "codigo": "17D", "descricao": "Estudos Geológicos e Geotécnicos", "periodicidade": null, "unidade": "km", "situacao": "pendente", "pastaOneDrive": "PRODUTO 17D" },
+        { "codigo": "17E", "descricao": "Estudos Geológicos e Geotécnicos em Ponto Localizado/Crítico/OAE/Obra Geotécnica /Contenção", "periodicidade": null, "unidade": "unid", "situacao": "pendente", "pastaOneDrive": null }
+      ]
+    },
+    {
+      "item": "15",
+      "grupo": { "codigo": "18", "descricao": "Realização de Ensaios de Sondagem" },
+      "produtos": [
+        { "codigo": "18A", "descricao": "Coleta de Amostras de Jazidas e Realização de Ensaios", "periodicidade": "Por Demanda", "unidade": "m", "situacao": "pendente", "pastaOneDrive": "PRODUTO 18A" },
+        { "codigo": "18B", "descricao": "Sondagem Mista em Solo s/A.N", "periodicidade": "Por Demanda", "unidade": "m", "situacao": "pendente", "pastaOneDrive": null },
+        { "codigo": "18C", "descricao": "Sondagem Mista em Solo com Pedregulho d B (BWG) s/A.N", "periodicidade": null, "unidade": "m", "situacao": "pendente", "pastaOneDrive": null },
+        { "codigo": "18D", "descricao": "Sondagem Mista em Rocha Pouco Abrasiva d B (BWG) s/A.N", "periodicidade": null, "unidade": "m", "situacao": "pendente", "pastaOneDrive": null },
+        { "codigo": "18E", "descricao": "Sondagem Rotativa em Rocha Medianamente Abrasiva d B (BWG) s/A.N", "periodicidade": null, "unidade": "m", "situacao": "pendente", "pastaOneDrive": null },
+        { "codigo": "18F", "descricao": "Rotativa em Rocha Muito Abrasiva d B (BWG) s/A.N", "periodicidade": null, "unidade": "m", "situacao": "pendente", "pastaOneDrive": null },
+        { "codigo": "18G", "descricao": "Sondagem Mista em Solo c/A.N.", "periodicidade": null, "unidade": "m", "situacao": "pendente", "pastaOneDrive": null },
+        { "codigo": "18H", "descricao": "Sondagem Mista em Solo com Pedregulho d B (BWG) c/A.N.", "periodicidade": null, "unidade": "m", "situacao": "pendente", "pastaOneDrive": null },
+        { "codigo": "18I", "descricao": "Sondagem Mista em Rocha Pouco Abrasiva d B (BWG) c/A.N.", "periodicidade": null, "unidade": "m", "situacao": "pendente", "pastaOneDrive": null },
+        { "codigo": "18J", "descricao": "Sondagem Rotativa em Rocha Medianamente Abrasiva d B (BWG) c/A.N.", "periodicidade": null, "unidade": "m", "situacao": "pendente", "pastaOneDrive": null },
+        { "codigo": "18K", "descricao": "Rotativa em Rocha Muito Abrasiva d B (BWG) c/A.N.", "periodicidade": null, "unidade": "m", "situacao": "pendente", "pastaOneDrive": null }
+      ]
+    },
+    {
+      "item": "16",
+      "produtos": [
+        { "codigo": "ESTORNO", "descricao": "Remuneração dos Imovéis (escritório) do Produto 01 da 1ª até a 33ª medições", "periodicidade": null, "unidade": "unid.", "situacao": "nao_se_aplica", "pastaOneDrive": null }
+      ]
+    }
+  ]
+}

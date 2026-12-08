@@ -39,7 +39,8 @@
       IDB.gravar(k,v).catch(()=>{});
     },
     apagar:async k=>{
-      await fetch("/api/storage/doc?path="+encodeURIComponent(k),{method:"DELETE"});
+      const r=await fetch("/api/storage/doc?path="+encodeURIComponent(k),{method:"DELETE"});
+      if(!r.ok)throw new Error("Erro ao apagar do disco ("+r.status+")");
       IDB.apagar(k).catch(()=>{});
     },
     chaves:async()=>{
@@ -70,7 +71,7 @@
     },
     blobKeys:async()=>{
       const r=await fetch("/api/storage/blobs");
-      if(!r.ok)return [];
+      if(!r.ok)throw new Error("Erro ao listar imagens ("+r.status+")");
       return (await r.json()).ids||[];
     }
   };
@@ -135,22 +136,25 @@
       const ks=await IDB.chaves().catch(()=>[]);
       const bks=await IDB.blobKeys().catch(()=>[]);
       if(!ks.length&&!bks.length){localStorage.setItem("rt.migrated.disk.v1","1");return;}
-      const diskKeys=new Set(await DISCO.chaves().catch(()=>[]));
-      const diskBlobs=new Set(await DISCO.blobKeys().catch(()=>[]));
+      // sem saber o que já está no disco não se migra nada: o erro cai no catch e tenta de novo depois
+      const diskKeys=new Set(await DISCO.chaves());
+      const diskBlobs=new Set(await DISCO.blobKeys());
+      let falhas=0;
+      const falhou=e=>{falhas++;console.warn("migração disco:",e);};
       // Migra documentos que tenham sido editados (relatorios, financeiro, config/comuns, contratos)
       for(const k of ks){
         if(!diskKeys.has(k)||k.startsWith("relatorios/")||k.startsWith("financeiro/")||k==="config/comuns"){
           const v=await IDB.ler(k).catch(()=>null);
-          if(v!=null)await DISCO.gravar(k,v).catch(()=>{});
+          if(v!=null)await DISCO.gravar(k,v).catch(falhou);
         }
       }
       for(const id of bks){
         if(!diskBlobs.has(id)){
           const b=await IDB.blobGet(id).catch(()=>null);
-          if(b&&b.size)await DISCO.blobPut(id,b).catch(()=>{});
+          if(b&&b.size)await DISCO.blobPut(id,b).catch(falhou);
         }
       }
-      localStorage.setItem("rt.migrated.disk.v1","1");
+      if(!falhas)localStorage.setItem("rt.migrated.disk.v1","1");
     }catch(e){console.warn("migração disco:",e);}
   }
 
@@ -203,7 +207,12 @@
     }else{
       // Detecta se o servidor local com disco está ativo
       try{
-        const h=await fetch("/api/storage/health",{cache:"no-store"});
+        let h=await fetch("/api/storage/health",{cache:"no-store"});
+        // erro 500 é o servidor ocupado (ex.: banco travado por um instante): insiste antes de cair no navegador
+        for(let i=0;i<4&&h.status>=500;i++){
+          await new Promise(r=>setTimeout(r,500));
+          h=await fetch("/api/storage/health",{cache:"no-store"});
+        }
         if(h.ok){
           const j=await h.json();
           if(j&&j.ok){
@@ -231,10 +240,11 @@
     const docs={};
     if(MODO==="nuvem"||MODO==="disk"){for(const r of await B.docsCom(""))docs[r.path]=r.data;}
     else for(const k of await IDB.chaves())docs[k]=await IDB.ler(k);
-    const blobs={};
-    for(const id of await B.blobKeys()){const b=await B.blobGet(id);if(b)blobs[id]=await b64(b);}
+    const blobs={};let faltando=0;
+    for(const id of await B.blobKeys()){const b=await B.blobGet(id);if(b)blobs[id]=await b64(b);else faltando++;}
     const hoje=new Date().toISOString().slice(0,10);
     baixar(new Blob([JSON.stringify({versao:1,docs,blobs})],{type:"application/json"}),`elaborador-backup-${hoje}.json`);
+    return faltando;
   }
   async function importarBackup(file,aviso){
     const j=JSON.parse(await file.text());if(!j.docs)throw new Error("arquivo inválido");
@@ -251,7 +261,7 @@
     const aviso=t=>{nota.textContent=t;};
     const inp=el("input",{type:"file",accept:".json,application/json",hidden:""});
     inp.onchange=async()=>{const f=inp.files[0];if(!f)return;if(!confirm("Importar este backup? Os dados com o mesmo nome serão substituídos."))return;try{await importarBackup(f,aviso);location.reload();}catch(e){alert("Não foi possível importar: "+e.message);}};
-    box.append(bt("Baixar backup",()=>{aviso("Preparando backup…");exportarBackup().then(()=>aviso(""),e=>alert("Erro no backup: "+e.message));}),bt("Restaurar backup",()=>inp.click()),inp);
+    box.append(bt("Baixar backup",()=>{aviso("Preparando backup…");exportarBackup().then(n=>aviso(n?`Backup baixado, mas ${n} imagem(ns) não foram encontradas e ficaram de fora.`:""),e=>{aviso("");alert("Erro no backup: "+e.message);});}),bt("Restaurar backup",()=>inp.click()),inp);
     st.after(box,nota);
     pronto.then(()=>{
       if(MODO==="disk"){
